@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -70,6 +70,10 @@ export const CrawlerScreen: React.FC<Props> = ({
   const [backendInput, setBackendInput] = useState(backendUrl);
   const [checkingBackend, setCheckingBackend] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setBackendInput(backendUrl);
+  }, [backendUrl]);
 
   const currentSource = NEWS_SOURCES[config.webname];
   const currentCatalog = getCategoryCatalog(config.webname);
@@ -513,10 +517,10 @@ export const CrawlerScreen: React.FC<Props> = ({
                 <Server className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <h2 className="text-xs font-semibold text-amber-950 dark:text-amber-100">
-                    Chế độ Web tĩnh (chưa kết nối máy chủ Node.js)
+                    Chế độ Web tĩnh (tự động dùng RSS khi không có Node.js)
                   </h2>
                   <p className="text-xs leading-relaxed text-amber-900/90 dark:text-amber-200/90">
-                    Trình duyệt trên điện thoại và GitHub Pages chặn tải trực tiếp HTML từ VNExpress, Dân Trí, VietNamNet (chính sách CORS, không phải do thiếu quyền thiết bị). Để thu thập từ mọi thiết bị, hãy chạy <code className="font-mono-data">server.ts</code> trên Render/Railway/VPS hoặc máy tính và dán URL máy chủ vào đây:
+                    Trên điện thoại hoặc GitHub Pages không có máy chủ cục bộ, chế độ thu thập theo chuyên mục sẽ tự động lấy tin qua kênh RSS để đọc nhanh. Để tải toàn văn chi tiết và lưu ảnh gốc theo URL tùy ý, hãy chạy <code className="font-mono-data">server.ts</code> và dán URL máy chủ vào đây:
                   </p>
                   <div className="flex gap-2">
                     <input

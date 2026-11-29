@@ -76,10 +76,15 @@ function buildVirtualFilesFromArticles(articles: CrawledArticle[]): ResultFileIt
 }
 
 async function probeBackendHealth(baseUrl: string): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 6000);
   try {
     const clean = baseUrl.trim().replace(/\/+$/, '');
     const target = clean ? `${clean}/api/health` : '/api/health';
-    const res = await fetch(target);
+    const res = await fetch(target, {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
     if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
       return false;
     }
@@ -87,6 +92,8 @@ async function probeBackendHealth(baseUrl: string): Promise<boolean> {
     return Boolean(data.ok);
   } catch {
     return false;
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
@@ -173,10 +180,10 @@ export default function App() {
 
       try {
         const [articlesRes, filesRes, logsRes, sessionsRes] = await Promise.all([
-          fetch(apiUrl('/api/articles')),
-          fetch(apiUrl('/api/files')),
-          fetch(apiUrl('/api/logs')),
-          fetch(apiUrl('/api/sessions')),
+          fetch(apiUrl('/api/articles'), { cache: 'no-store' }),
+          fetch(apiUrl('/api/files'), { cache: 'no-store' }),
+          fetch(apiUrl('/api/logs'), { cache: 'no-store' }),
+          fetch(apiUrl('/api/sessions'), { cache: 'no-store' }),
         ]);
 
         if (articlesRes.ok && articlesRes.headers.get('content-type')?.includes('application/json')) {
@@ -217,7 +224,7 @@ export default function App() {
 
       if (serverOk) {
         try {
-          const cfgRes = await fetch(apiUrl('/api/config'));
+          const cfgRes = await fetch(apiUrl('/api/config'), { cache: 'no-store' });
           if (cfgRes.ok && cfgRes.headers.get('content-type')?.includes('application/json')) {
             setConfig((await cfgRes.json()) as CrawlConfig);
           }
@@ -242,9 +249,10 @@ export default function App() {
       }
       setBackendUrl('');
       setApiBaseUrl('');
-      setHasServerBackend(false);
-      notify('info', 'Đã xóa URL máy chủ thu thập');
-      return false;
+      const sameOriginOk = await probeBackendHealth('');
+      setHasServerBackend(sameOriginOk);
+      notify('info', 'Đã xóa URL máy chủ tùy chỉnh');
+      return sameOriginOk;
     }
 
     if (!/^https?:\/\//i.test(clean)) {
@@ -271,33 +279,49 @@ export default function App() {
     return true;
   };
 
-  // Subscribe to SSE crawl progress stream ONLY when Express backend is active
+  // Unified server progress application (used by both SSE & mobile polling fallback)
   const prevRunningRef = useRef(false);
+  const applyServerProgress = useCallback(
+    (next: CrawlProgressState) => {
+      setProgress(next);
+
+      if (prevRunningRef.current && !next.isRunning) {
+        void refreshAllData(true);
+        if (next.lastSummary) {
+          const type: TopNotification['type'] =
+            next.phase === 'error'
+              ? 'error'
+              : next.failedCount > 0 && next.successCount === 0
+                ? 'warning'
+                : next.successCount === 0 && next.skippedCount > 0
+                  ? 'info'
+                  : 'success';
+          notify(type, next.lastSummary);
+        }
+      }
+      prevRunningRef.current = next.isRunning;
+    },
+    [notify, refreshAllData],
+  );
+
+  // Subscribe to SSE crawl progress stream + initial status sync when Express backend is active
   useEffect(() => {
     if (hasServerBackend !== true) return;
+
+    // Fetch current status right away in case an earlier crawl is in progress
+    void fetch(apiUrl('/api/crawl/status'), { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((state: CrawlProgressState | null) => {
+        if (state) applyServerProgress(state);
+      })
+      .catch(() => {});
 
     const es = new EventSource(apiUrl('/api/crawl/stream'));
 
     es.onmessage = (event) => {
       try {
         const next = JSON.parse(event.data) as CrawlProgressState;
-        setProgress(next);
-
-        if (prevRunningRef.current && !next.isRunning) {
-          void refreshAllData(true);
-          if (next.lastSummary) {
-            const type: TopNotification['type'] =
-              next.phase === 'error'
-                ? 'error'
-                : next.failedCount > 0 && next.successCount === 0
-                  ? 'warning'
-                  : next.successCount === 0 && next.skippedCount > 0
-                    ? 'info'
-                    : 'success';
-            notify(type, next.lastSummary);
-          }
-        }
-        prevRunningRef.current = next.isRunning;
+        applyServerProgress(next);
       } catch {
         // Ignore malformed frame
       }
@@ -306,7 +330,25 @@ export default function App() {
     return () => {
       es.close();
     };
-  }, [hasServerBackend, notify, refreshAllData]);
+  }, [hasServerBackend, applyServerProgress]);
+
+  // Mobile-resilient polling fallback while server crawl is running (handles SSE buffering/sleep on iOS & Android)
+  useEffect(() => {
+    if (hasServerBackend !== true || !progress.isRunning) return;
+
+    const timer = window.setInterval(() => {
+      void fetch(apiUrl('/api/crawl/status'), { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((next: CrawlProgressState | null) => {
+          if (next) applyServerProgress(next);
+        })
+        .catch(() => {});
+    }, 1000);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [hasServerBackend, progress.isRunning, applyServerProgress]);
 
   const handleChangeConfig = (patch: Partial<CrawlConfig>) => {
     setConfig((prev) => {
@@ -330,13 +372,39 @@ export default function App() {
       return;
     }
 
-    if (hasServerBackend) {
+    // Re-check backend if unknown or previously unreachable (handles Cloud Run cold start & fast taps on mobile)
+    let useServer = hasServerBackend === true;
+    if (!useServer) {
+      if (await probeBackendHealth('')) {
+        setApiBaseUrl('');
+        setHasServerBackend(true);
+        useServer = true;
+      } else if (backendUrl && (await probeBackendHealth(backendUrl))) {
+        setApiBaseUrl(backendUrl);
+        setHasServerBackend(true);
+        useServer = true;
+      } else if (hasServerBackend === null) {
+        setHasServerBackend(false);
+      }
+    }
+
+    if (useServer) {
       try {
         const res = await fetch(apiUrl('/api/crawl/start'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(config),
         });
+        if (res.status === 409) {
+          // Sync with already-running server crawl
+          const statusRes = await fetch(apiUrl('/api/crawl/status'), { cache: 'no-store' });
+          if (statusRes.ok) {
+            const cur = (await statusRes.json()) as CrawlProgressState;
+            applyServerProgress(cur);
+          }
+          notify('info', 'Tiến trình thu thập đang chạy trên máy chủ');
+          return;
+        }
         if (!res.ok) {
           const err = (await res.json()) as { error?: string };
           notify('error', err.error || 'Không thể bắt đầu thu thập');
@@ -359,10 +427,15 @@ export default function App() {
       const result = await runBrowserCrawl(config, ac.signal, (nextState) => {
         setProgress(nextState);
         if (!nextState.isRunning && nextState.lastSummary) {
-          notify(
-            nextState.failedCount > 0 && nextState.successCount === 0 ? 'warning' : 'success',
-            nextState.lastSummary,
-          );
+          const toastType: TopNotification['type'] =
+            nextState.phase === 'error'
+              ? 'error'
+              : nextState.failedCount > 0 && nextState.successCount === 0
+                ? 'warning'
+                : nextState.successCount === 0 && nextState.skippedCount > 0
+                  ? 'info'
+                  : 'success';
+          notify(toastType, nextState.lastSummary);
         }
       });
       setArticles(result.articles);
@@ -402,6 +475,7 @@ export default function App() {
         });
         if (res.ok) {
           prevRunningRef.current = true;
+          setProgress((prev) => ({ ...prev, isRunning: true, phase: 'crawling' }));
           notify('info', `Đang thử lại ${progress.failedUrls.length} URL bị lỗi`);
         }
       } catch {

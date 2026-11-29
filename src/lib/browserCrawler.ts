@@ -72,25 +72,60 @@ function buildArticleTag(url: string, title = ''): string {
   return `${clean.slice(0, 62).replace(/-+$/g, '')}-${clean.slice(-36).replace(/^-+/g, '')}`;
 }
 
+function isBlockedChallengeHtml(html: string): boolean {
+  const lower = html.slice(0, 2000).toLowerCase();
+  return (
+    lower.includes('just a moment...') ||
+    lower.includes('attention required! | cloudflare') ||
+    lower.includes('cf-browser-verification')
+  );
+}
+
+async function fetchWithTimeout(url: string, parentSignal: AbortSignal, timeoutMs = 7000): Promise<Response> {
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort();
+  parentSignal.addEventListener('abort', onParentAbort, { once: true });
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+    parentSignal.removeEventListener('abort', onParentAbort);
+  }
+}
+
 async function fetchHtmlViaProxy(targetUrl: string, signal: AbortSignal): Promise<string> {
-  const proxies = [
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-    `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
+  const encoded = encodeURIComponent(targetUrl);
+  const strategies: Array<{ url: string; jsonField?: 'contents' }> = [
+    { url: `https://api.allorigins.win/get?url=${encoded}`, jsonField: 'contents' },
+    { url: `https://api.allorigins.win/raw?url=${encoded}` },
+    { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}` },
+    { url: `https://corsproxy.io/?url=${encoded}` },
+    { url: `https://www.whateverorigin.org/get?url=${encoded}`, jsonField: 'contents' },
   ];
 
-  let lastErr: Error = new Error('Không thể tải trang từ trình duyệt');
-  for (const proxyUrl of proxies) {
+  let lastErr: Error = new Error('Trình duyệt bị chặn CORS hoặc proxy công cộng không phản hồi');
+  for (const strategy of strategies) {
     if (signal.aborted) throw new Error('Aborted');
     try {
-      const res = await fetch(proxyUrl, { signal });
+      const res = await fetchWithTimeout(strategy.url, signal, 6500);
       if (!res.ok) {
-        lastErr = new Error(`HTTP ${res.status}`);
+        lastErr = new Error(`Proxy HTTP ${res.status}`);
         continue;
       }
-      const text = await res.text();
-      if (text && text.length > 200) {
-        return text;
+
+      let html = '';
+      if (strategy.jsonField) {
+        const data = (await res.json()) as { contents?: string };
+        html = typeof data?.contents === 'string' ? data.contents : '';
+      } else {
+        html = await res.text();
       }
+
+      if (html && html.length > 300 && !isBlockedChallengeHtml(html)) {
+        return html;
+      }
+      lastErr = new Error('Proxy trả về trang trống hoặc bị chặn');
     } catch (err) {
       if (signal.aborted) throw new Error('Aborted');
       lastErr = err instanceof Error ? err : new Error(String(err));
@@ -99,11 +134,132 @@ async function fetchHtmlViaProxy(targetUrl: string, signal: AbortSignal): Promis
   throw lastErr;
 }
 
+function buildRssCandidateUrls(sourceId: NewsSourceId, categorySlug: string): string[] {
+  const leaf = categorySlug.split('/').filter(Boolean).pop() || categorySlug;
+  if (sourceId === 'vnexpress') {
+    if (categorySlug === 'trang-chu') {
+      return ['https://vnexpress.net/rss/tin-moi-nhat.rss'];
+    }
+    const candidates = [
+      `https://vnexpress.net/rss/${leaf}.rss`,
+      leaf === 'khoa-hoc-cong-nghe' ? 'https://vnexpress.net/rss/khoa-hoc.rss' : '',
+      'https://vnexpress.net/rss/tin-moi-nhat.rss',
+    ].filter(Boolean);
+    return Array.from(new Set(candidates));
+  }
+  if (sourceId === 'dantri') {
+    if (categorySlug === 'trang-chu') {
+      return ['https://dantri.com.vn/rss/home.rss'];
+    }
+    return Array.from(
+      new Set([
+        `https://dantri.com.vn/rss/${leaf}.rss`,
+        'https://dantri.com.vn/rss/home.rss',
+      ]),
+    );
+  }
+  // vietnamnet
+  if (categorySlug === 'trang-chu') {
+    return ['https://vietnamnet.vn/rss/thoi-su.rss'];
+  }
+  return Array.from(
+    new Set([
+      `https://vietnamnet.vn/rss/${leaf}.rss`,
+      'https://vietnamnet.vn/rss/thoi-su.rss',
+    ]),
+  );
+}
+
+interface Rss2JsonItem {
+  title?: string;
+  pubDate?: string;
+  link?: string;
+  thumbnail?: string;
+  description?: string;
+  content?: string;
+  enclosure?: { link?: string };
+}
+
+async function fetchRssFallbackArticles(
+  sourceId: NewsSourceId,
+  categorySlug: string,
+  signal: AbortSignal,
+): Promise<CrawledArticle[]> {
+  const rssUrls = buildRssCandidateUrls(sourceId, categorySlug);
+
+  for (const rssUrl of rssUrls) {
+    if (signal.aborted) throw new Error('Aborted');
+    try {
+      const apiEndpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+      const res = await fetchWithTimeout(apiEndpoint, signal, 8000);
+      if (!res.ok) continue;
+      const json = (await res.json()) as { status?: string; items?: Rss2JsonItem[] };
+      if (json.status !== 'ok' || !Array.isArray(json.items) || json.items.length === 0) {
+        continue;
+      }
+
+      const folder = NEWS_SOURCES[sourceId].folderName;
+      const parsedArticles: CrawledArticle[] = [];
+
+      for (const item of json.items) {
+        const rawLink = (item.link || '').trim();
+        const title = (item.title || '').replace(/\s+/g, ' ').trim();
+        if (!rawLink || !title) continue;
+
+        const descDoc = new DOMParser().parseFromString(item.description || item.content || '', 'text/html');
+        const imgUrls: string[] = [];
+        const addImg = (candidate?: string | null) => {
+          if (!candidate) return;
+          const clean = candidate.trim();
+          if (!clean || clean.startsWith('data:') || clean.includes('.svg')) return;
+          if (!imgUrls.includes(clean)) imgUrls.push(clean);
+        };
+        addImg(item.thumbnail);
+        addImg(item.enclosure?.link);
+        descDoc.querySelectorAll('img').forEach((img) => addImg(img.getAttribute('src')));
+
+        const cleanDesc = (descDoc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+        const publishedAt = parseVnDate(item.pubDate || '');
+        const url = normalizeUrl(rawLink);
+        const articleTag = buildArticleTag(url, title);
+        const wordCount = [title, cleanDesc].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+
+        parsedArticles.push({
+          id: `${sourceId}-${articleTag}`,
+          url,
+          sourceId,
+          categorySlug,
+          articleTag,
+          title,
+          sapo: cleanDesc,
+          bodyText: cleanDesc
+            ? `${cleanDesc}\n\n(Bản tóm tắt RSS — mở liên kết bài gốc hoặc kết nối máy chủ Node.js để tải toàn bộ văn bản & ảnh gốc)`
+            : 'Mở liên kết bài gốc hoặc kết nối máy chủ Node.js để tải toàn bộ nội dung.',
+          txtFilePath: `${folder}/${articleTag}/${articleTag}.txt`,
+          wordCount,
+          imageUrls: imgUrls,
+          localImagePaths: imgUrls,
+          publishedAt,
+          crawledAt: Date.now(),
+        });
+      }
+
+      if (parsedArticles.length > 0) {
+        return parsedArticles;
+      }
+    } catch {
+      if (signal.aborted) throw new Error('Aborted');
+    }
+  }
+  return [];
+}
+
 function parseVnDate(raw: string): number {
   if (!raw) return 0;
   const trimmed = raw.trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
-    const ts = Date.parse(trimmed);
+    const iso = trimmed.includes('T') ? trimmed : `${trimmed.replace(' ', 'T')}+07:00`;
+    const ts = Date.parse(iso);
     if (!Number.isNaN(ts) && ts > 0) return ts;
   }
   const m = trimmed.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,\-–]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
@@ -318,7 +474,12 @@ export async function runBrowserCrawl(
   };
   onProgress(state);
 
+  const byUrl = new Map<string, CrawledArticle>(
+    existingArticles.map((a) => [normalizeUrl(a.url), a]),
+  );
+
   const targets: { url: string; sourceId: NewsSourceId; categorySlug: string }[] = [];
+  const rssFallbackArticles = new Map<string, CrawledArticle>();
 
   if (overrideTargets) {
     for (const item of overrideTargets) {
@@ -335,6 +496,8 @@ export async function runBrowserCrawl(
     for (const cat of cats) {
       if (signal.aborted) break;
       const pages = cat === 'trang-chu' ? 1 : config.totalPages;
+      let htmlDiscoveredForCat = false;
+
       for (let p = 1; p <= pages; p++) {
         if (signal.aborted) break;
         const pageUrl = buildCategoryPageUrl(config.webname, cat, p);
@@ -347,10 +510,43 @@ export async function runBrowserCrawl(
             if (!seen.has(link)) {
               seen.add(link);
               targets.push({ url: link, sourceId: config.webname, categorySlug: cat });
+              htmlDiscoveredForCat = true;
             }
           }
         } catch (err) {
-          pushLog('WARN', src.displayName, `Lỗi quét ${pageUrl}: ${err instanceof Error ? err.message : String(err)}`);
+          const reason = err instanceof Error ? err.message : String(err);
+          pushLog('WARN', src.displayName, `Proxy HTML thất bại (${pageUrl}): ${reason}`);
+          break;
+        }
+      }
+
+      // If HTML CORS proxy failed on mobile/static web, fall back to CORS-enabled RSS feed
+      if (!htmlDiscoveredForCat && !signal.aborted) {
+        const rssItems = await fetchRssFallbackArticles(config.webname, cat, signal);
+        if (rssItems.length > 0) {
+          pushLog('INFO', src.displayName, `Chuyển sang kênh RSS (${rssItems.length} bài) cho chuyên mục ${cat}`);
+          for (const rssArticle of rssItems) {
+            if (!seen.has(rssArticle.url)) {
+              seen.add(rssArticle.url);
+              rssFallbackArticles.set(rssArticle.url, rssArticle);
+              targets.push({ url: rssArticle.url, sourceId: config.webname, categorySlug: cat });
+            }
+          }
+        } else {
+          const pageUrl = buildCategoryPageUrl(config.webname, cat, 1);
+          state = {
+            ...state,
+            failedUrls: [
+              ...state.failedUrls,
+              {
+                url: pageUrl,
+                sourceId: config.webname,
+                reason: 'Không thể kết nối máy chủ hoặc proxy CORS để tải chuyên mục',
+              },
+            ],
+            failedCount: state.failedCount + 1,
+          };
+          onProgress(state);
         }
       }
     }
@@ -398,59 +594,70 @@ export async function runBrowserCrawl(
   state = { ...state, phase: 'crawling', totalDiscovered: targets.length };
   onProgress(state);
 
-  const byUrl = new Map<string, CrawledArticle>(
-    existingArticles.map((a) => [normalizeUrl(a.url), a]),
-  );
-
   let cursor = 0;
   const workerCount = Math.min(Math.max(1, config.numWorkers), Math.max(1, targets.length));
 
-  await Promise.all(
-    Array.from({ length: workerCount }, async () => {
-      while (!signal.aborted) {
-        const idx = cursor++;
-        if (idx >= targets.length) break;
-        const target = targets[idx];
-        state = { ...state, activeWorkers: state.activeWorkers + 1, currentUrl: target.url };
-        onProgress(state);
-
-        try {
-          if (byUrl.has(normalizeUrl(target.url))) {
-            state = {
-              ...state,
-              skippedCount: state.skippedCount + 1,
-              processedCount: state.processedCount + 1,
-            };
-          } else {
-            const html = await fetchHtmlViaProxy(target.url, signal);
-            const parsed = parseArticleInBrowser(html, target.url, target.sourceId, target.categorySlug);
-            byUrl.set(normalizeUrl(parsed.url), parsed);
-            state = {
-              ...state,
-              successCount: state.successCount + 1,
-              imageCount: state.imageCount + parsed.imageUrls.length,
-              processedCount: state.processedCount + 1,
-            };
-            pushLog('INFO', NEWS_SOURCES[target.sourceId].displayName, `Đã lưu: "${parsed.title}"`);
-          }
-        } catch (err) {
-          if (!signal.aborted) {
-            const reason = err instanceof Error ? err.message : String(err);
-            state = {
-              ...state,
-              failedCount: state.failedCount + 1,
-              processedCount: state.processedCount + 1,
-              failedUrls: [...state.failedUrls, { url: target.url, sourceId: target.sourceId, reason }],
-            };
-            pushLog('ERROR', NEWS_SOURCES[target.sourceId].displayName, `Thất bại ${target.url}: ${reason}`);
-          }
-        } finally {
-          state = { ...state, activeWorkers: Math.max(0, state.activeWorkers - 1) };
+  if (targets.length > 0) {
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (!signal.aborted) {
+          const idx = cursor++;
+          if (idx >= targets.length) break;
+          const target = targets[idx];
+          state = { ...state, activeWorkers: state.activeWorkers + 1, currentUrl: target.url };
           onProgress(state);
+
+          try {
+            if (byUrl.has(normalizeUrl(target.url))) {
+              state = {
+                ...state,
+                skippedCount: state.skippedCount + 1,
+                processedCount: state.processedCount + 1,
+              };
+            } else {
+              const rssPreloaded = rssFallbackArticles.get(normalizeUrl(target.url));
+              if (rssPreloaded) {
+                // Save RSS article directly without blocking on dead HTML CORS proxies
+                byUrl.set(normalizeUrl(rssPreloaded.url), rssPreloaded);
+                state = {
+                  ...state,
+                  successCount: state.successCount + 1,
+                  imageCount: state.imageCount + rssPreloaded.imageUrls.length,
+                  processedCount: state.processedCount + 1,
+                };
+                pushLog('INFO', NEWS_SOURCES[target.sourceId].displayName, `Đã lưu (RSS): "${rssPreloaded.title}"`);
+              } else {
+                const html = await fetchHtmlViaProxy(target.url, signal);
+                const parsed = parseArticleInBrowser(html, target.url, target.sourceId, target.categorySlug);
+                byUrl.set(normalizeUrl(parsed.url), parsed);
+                state = {
+                  ...state,
+                  successCount: state.successCount + 1,
+                  imageCount: state.imageCount + parsed.imageUrls.length,
+                  processedCount: state.processedCount + 1,
+                };
+                pushLog('INFO', NEWS_SOURCES[target.sourceId].displayName, `Đã lưu: "${parsed.title}"`);
+              }
+            }
+          } catch (err) {
+            if (!signal.aborted) {
+              const reason = err instanceof Error ? err.message : String(err);
+              state = {
+                ...state,
+                failedCount: state.failedCount + 1,
+                processedCount: state.processedCount + 1,
+                failedUrls: [...state.failedUrls, { url: target.url, sourceId: target.sourceId, reason }],
+              };
+              pushLog('ERROR', NEWS_SOURCES[target.sourceId].displayName, `Thất bại ${target.url}: ${reason}`);
+            }
+          } finally {
+            state = { ...state, activeWorkers: Math.max(0, state.activeWorkers - 1) };
+            onProgress(state);
+          }
         }
-      }
-    }),
-  );
+      }),
+    );
+  }
 
   const updatedArticles = Array.from(byUrl.values()).sort((a, b) => b.crawledAt - a.crawledAt);
   await cacheArticlesOffline(updatedArticles);
@@ -479,14 +686,14 @@ export async function runBrowserCrawl(
       ? `Tải xong! Đã lưu ${state.successCount} bài viết (${state.imageCount} ảnh)`
       : state.skippedCount > 0
         ? `Đã có sẵn ${state.skippedCount} bài viết`
-        : targets.length === 0
-          ? 'Không tìm thấy bài viết nào'
-          : `Hoàn tất với ${state.failedCount} lỗi`;
+        : state.failedCount > 0
+          ? `Không thể thu thập (${state.failedCount} lỗi kết nối/CORS). Hãy kết nối máy chủ Node.js.`
+          : 'Không tìm thấy bài viết nào';
 
   onProgress({
     ...state,
     isRunning: false,
-    phase: 'completed',
+    phase: state.failedCount > 0 && state.successCount === 0 && state.skippedCount === 0 ? 'error' : 'completed',
     activeWorkers: 0,
     currentUrl: '',
     lastSummary,

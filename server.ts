@@ -37,11 +37,14 @@ async function bootstrap() {
 
   app.use('/api', (req, res, next) => {
     const origin = req.headers.origin;
-    if (origin && allowedOrigins.has(origin)) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
+    if (origin) {
+      // Allow known origins and any stateless origin (mobile LAN, PWA, Capacitor, GitHub Pages)
+      res.setHeader('Access-Control-Allow-Origin', allowedOrigins.has(origin) ? origin : '*');
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    } else {
+      res.setHeader('Access-Control-Allow-Origin', '*');
     }
     if (req.method === 'OPTIONS') {
       res.status(204).end();
@@ -52,6 +55,7 @@ async function bootstrap() {
 
   // Health check
   app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, timestamp: Date.now() });
   });
 
@@ -68,14 +72,17 @@ async function bootstrap() {
 
   // Crawl control & live SSE stream
   app.get('/api/crawl/status', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json(crawlOrchestrator.getState());
   });
 
   app.get('/api/crawl/stream', (req, res) => {
     res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
+    res.write(': connected\n\n');
 
     const sendState = (state: ReturnType<typeof crawlOrchestrator.getState>) => {
       res.write(`data: ${JSON.stringify(state)}\n\n`);
