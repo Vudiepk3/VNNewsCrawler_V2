@@ -104,34 +104,41 @@ async function fetchHtmlViaProxy(targetUrl: string, signal: AbortSignal): Promis
     { url: `https://www.whateverorigin.org/get?url=${encoded}`, jsonField: 'contents' },
   ];
 
-  let lastErr: Error = new Error('Trình duyệt bị chặn CORS hoặc proxy công cộng không phản hồi');
-  for (const strategy of strategies) {
-    if (signal.aborted) throw new Error('Aborted');
-    try {
-      const res = await fetchWithTimeout(strategy.url, signal, 6500);
-      if (!res.ok) {
-        lastErr = new Error(`Proxy HTTP ${res.status}`);
-        continue;
-      }
-
-      let html = '';
-      if (strategy.jsonField) {
-        const data = (await res.json()) as { contents?: string };
-        html = typeof data?.contents === 'string' ? data.contents : '';
-      } else {
-        html = await res.text();
-      }
-
-      if (html && html.length > 300 && !isBlockedChallengeHtml(html)) {
-        return html;
-      }
-      lastErr = new Error('Proxy trả về trang trống hoặc bị chặn');
-    } catch (err) {
-      if (signal.aborted) throw new Error('Aborted');
-      lastErr = err instanceof Error ? err : new Error(String(err));
+  const attemptOne = async (strategy: { url: string; jsonField?: 'contents' }): Promise<string> => {
+    const res = await fetchWithTimeout(strategy.url, signal, 5000);
+    if (!res.ok) {
+      throw new Error(`Proxy HTTP ${res.status}`);
     }
+    let html = '';
+    if (strategy.jsonField) {
+      const data = (await res.json()) as { contents?: string };
+      html = typeof data?.contents === 'string' ? data.contents : '';
+    } else {
+      html = await res.text();
+    }
+    if (!html || html.length <= 300 || isBlockedChallengeHtml(html)) {
+      throw new Error('Proxy trả về trang trống hoặc bị chặn');
+    }
+    return html;
+  };
+
+  try {
+    return await Promise.any(strategies.map((s) => attemptOne(s)));
+  } catch {
+    if (signal.aborted) throw new Error('Aborted');
+    throw new Error('Trình duyệt bị chặn CORS hoặc proxy công cộng không phản hồi');
   }
-  throw lastErr;
+}
+
+function inferCategorySlugFromUrl(rawUrl: string): string {
+  try {
+    const pathname = new URL(rawUrl).pathname
+      .replace(/^\/+|\/+$/g, '')
+      .replace(/\.(html|htm|aspx|php)$/i, '');
+    return pathname || 'trang-chu';
+  } catch {
+    return 'trang-chu';
+  }
 }
 
 function buildRssCandidateUrls(sourceId: NewsSourceId, categorySlug: string): string[] {
@@ -480,6 +487,7 @@ export async function runBrowserCrawl(
 
   const targets: { url: string; sourceId: NewsSourceId; categorySlug: string }[] = [];
   const rssFallbackArticles = new Map<string, CrawledArticle>();
+  let htmlProxiesUnavailable = false;
 
   if (overrideTargets) {
     for (const item of overrideTargets) {
@@ -498,30 +506,35 @@ export async function runBrowserCrawl(
       const pages = cat === 'trang-chu' ? 1 : config.totalPages;
       let htmlDiscoveredForCat = false;
 
-      for (let p = 1; p <= pages; p++) {
-        if (signal.aborted) break;
-        const pageUrl = buildCategoryPageUrl(config.webname, cat, p);
-        state = { ...state, currentUrl: pageUrl };
-        onProgress(state);
-        try {
-          const html = await fetchHtmlViaProxy(pageUrl, signal);
-          const links = discoverLinksFromHtml(html, pageUrl, config.webname);
-          for (const link of links) {
-            if (!seen.has(link)) {
-              seen.add(link);
-              targets.push({ url: link, sourceId: config.webname, categorySlug: cat });
-              htmlDiscoveredForCat = true;
+      if (!htmlProxiesUnavailable) {
+        for (let p = 1; p <= pages; p++) {
+          if (signal.aborted) break;
+          const pageUrl = buildCategoryPageUrl(config.webname, cat, p);
+          state = { ...state, currentUrl: pageUrl };
+          onProgress(state);
+          try {
+            const html = await fetchHtmlViaProxy(pageUrl, signal);
+            const links = discoverLinksFromHtml(html, pageUrl, config.webname);
+            for (const link of links) {
+              if (!seen.has(link)) {
+                seen.add(link);
+                targets.push({ url: link, sourceId: config.webname, categorySlug: cat });
+                htmlDiscoveredForCat = true;
+              }
             }
+          } catch (err) {
+            const reason = err instanceof Error ? err.message : String(err);
+            pushLog('WARN', src.displayName, `Proxy HTML thất bại (${pageUrl}): ${reason}`);
+            htmlProxiesUnavailable = true;
+            break;
           }
-        } catch (err) {
-          const reason = err instanceof Error ? err.message : String(err);
-          pushLog('WARN', src.displayName, `Proxy HTML thất bại (${pageUrl}): ${reason}`);
-          break;
         }
       }
 
       // If HTML CORS proxy failed on mobile/static web, fall back to CORS-enabled RSS feed
       if (!htmlDiscoveredForCat && !signal.aborted) {
+        state = { ...state, currentUrl: `RSS: ${src.displayName} · ${cat}` };
+        onProgress(state);
         const rssItems = await fetchRssFallbackArticles(config.webname, cat, signal);
         if (rssItems.length > 0) {
           pushLog('INFO', src.displayName, `Chuyển sang kênh RSS (${rssItems.length} bài) cho chuyên mục ${cat}`);
@@ -567,25 +580,44 @@ export async function runBrowserCrawl(
       } else {
         state = { ...state, currentUrl: rawUrl };
         onProgress(state);
-        try {
-          const html = await fetchHtmlViaProxy(rawUrl, signal);
-          const links = discoverLinksFromHtml(html, rawUrl, src);
-          for (const link of links) {
-            if (!seen.has(link)) {
-              seen.add(link);
-              targets.push({ url: link, sourceId: src, categorySlug: 'url-discovered' });
+        let urlHtmlOk = false;
+        if (!htmlProxiesUnavailable) {
+          try {
+            const html = await fetchHtmlViaProxy(rawUrl, signal);
+            const links = discoverLinksFromHtml(html, rawUrl, src);
+            for (const link of links) {
+              if (!seen.has(link)) {
+                seen.add(link);
+                targets.push({ url: link, sourceId: src, categorySlug: 'url-discovered' });
+                urlHtmlOk = true;
+              }
             }
+          } catch {
+            htmlProxiesUnavailable = true;
           }
-        } catch (err) {
-          state = {
-            ...state,
-            failedUrls: [
-              ...state.failedUrls,
-              { url: rawUrl, sourceId: src, reason: err instanceof Error ? err.message : String(err) },
-            ],
-            failedCount: state.failedCount + 1,
-          };
-          onProgress(state);
+        }
+        if (!urlHtmlOk && !signal.aborted) {
+          const inferredSlug = inferCategorySlugFromUrl(rawUrl);
+          const rssItems = await fetchRssFallbackArticles(src, inferredSlug, signal);
+          if (rssItems.length > 0) {
+            for (const rssArticle of rssItems) {
+              if (!seen.has(rssArticle.url)) {
+                seen.add(rssArticle.url);
+                rssFallbackArticles.set(rssArticle.url, rssArticle);
+                targets.push({ url: rssArticle.url, sourceId: src, categorySlug: inferredSlug });
+              }
+            }
+          } else {
+            state = {
+              ...state,
+              failedUrls: [
+                ...state.failedUrls,
+                { url: rawUrl, sourceId: src, reason: 'Trình duyệt bị chặn CORS khi tải trực tiếp URL này. Hãy kết nối máy chủ Node.js.' },
+              ],
+              failedCount: state.failedCount + 1,
+            };
+            onProgress(state);
+          }
         }
       }
     }
