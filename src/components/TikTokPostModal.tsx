@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { CrawledArticle } from '../shared/types';
 import {
+  MAX_TIKTOK_CAPTION_LENGTH,
   buildTikTokCaption,
   canUseNativeFileShare,
   copyTextToClipboard,
@@ -22,18 +23,27 @@ import {
   downloadImagesIndividually,
   prepareTikTokImages,
   triggerBlobDownload,
+  truncateTextForTikTok,
 } from '../lib/shareUtils';
 import type { TikTokPreparedImage } from '../lib/shareUtils';
 
 interface Props {
   article: CrawledArticle;
+  initialMode?: 'first' | 'all';
   onClose: () => void;
   onNotify: (type: 'success' | 'info' | 'warning' | 'error', message: string) => void;
 }
 
-export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify }) => {
+export const TikTokPostModal: React.FC<Props> = ({
+  article,
+  initialMode,
+  onClose,
+  onNotify,
+}) => {
   const totalImages = article.localImagePaths.length;
-  const [mode, setMode] = useState<'first' | 'all'>(totalImages > 1 ? 'all' : 'first');
+  const [mode, setMode] = useState<'first' | 'all'>(
+    initialMode || (totalImages > 1 ? 'all' : 'first'),
+  );
   const [compactCaption, setCompactCaption] = useState(true);
   const [caption, setCaption] = useState(() => buildTikTokCaption(article, true));
   const [copiedCaption, setCopiedCaption] = useState(false);
@@ -109,11 +119,15 @@ export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify })
     [preparedImages],
   );
 
+  const getSafeCaption = () => truncateTextForTikTok(caption, MAX_TIKTOK_CAPTION_LENGTH);
+
   const handleCopyCaption = async () => {
-    const ok = await copyTextToClipboard(caption);
+    const safe = getSafeCaption();
+    if (safe !== caption) setCaption(safe);
+    const ok = await copyTextToClipboard(safe);
     if (ok) {
       setCopiedCaption(true);
-      onNotify('success', 'Đã sao chép caption vào bộ nhớ tạm');
+      onNotify('success', `Đã sao chép caption (${safe.length} ký tự, chuẩn < 4000)`);
       window.setTimeout(() => setCopiedCaption(false), 1800);
     } else {
       onNotify('error', 'Không thể sao chép caption');
@@ -125,7 +139,7 @@ export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify })
     if (preparedImages.length === 0) return;
     const files = preparedImages.map((p) => p.file);
 
-    void copyTextToClipboard(caption);
+    void copyTextToClipboard(getSafeCaption());
 
     try {
       navigator
@@ -156,7 +170,7 @@ export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify })
     if (preparedImages.length === 0) return;
     setIsDownloadingImages(true);
     try {
-      await copyTextToClipboard(caption);
+      await copyTextToClipboard(getSafeCaption());
       const count = await downloadImagesIndividually(preparedImages);
       onNotify(
         'success',
@@ -174,7 +188,7 @@ export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify })
     const ac = new AbortController();
     videoAbortRef.current = ac;
     setVideoProgress(1);
-    await copyTextToClipboard(caption);
+    await copyTextToClipboard(getSafeCaption());
 
     try {
       const { blob, filename } = await createTikTokSlideshowVideo(
@@ -342,7 +356,9 @@ export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify })
           />
 
           <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span className="tabular-nums">{caption.length} ký tự</span>
+            <span className="tabular-nums">
+              {caption.length} / 4000 ký tự {caption.length >= 4000 && '(sẽ tự rút gọn < 4000)'}
+            </span>
             <button
               type="button"
               onClick={handleCopyCaption}
@@ -415,8 +431,8 @@ export const TikTokPostModal: React.FC<Props> = ({ article, onClose, onNotify })
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              void copyTextToClipboard(caption);
-              onNotify('info', 'Đã sao chép caption. Đang mở trang tải lên TikTok...');
+              void copyTextToClipboard(getSafeCaption());
+              onNotify('info', 'Đã sao chép caption (< 4000 ký tự). Đang mở TikTok...');
             }}
             className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
               canShareFiles

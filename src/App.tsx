@@ -114,6 +114,8 @@ export default function App() {
   // Library filters
   const [search, setSearch] = useState('');
   const [sourceFilter, setSourceFilter] = useState<NewsSourceId | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<ArticleSortOrder>('newest');
 
   // Theme
@@ -519,9 +521,13 @@ export default function App() {
             articles={articles}
             search={search}
             sourceFilter={sourceFilter}
+            categoryFilter={categoryFilter}
+            dateFilter={dateFilter}
             sortOrder={sortOrder}
             onChangeSearch={setSearch}
             onChangeSourceFilter={setSourceFilter}
+            onChangeCategoryFilter={setCategoryFilter}
+            onChangeDateFilter={setDateFilter}
             onChangeSortOrder={setSortOrder}
             onSelectArticle={(article) => setSelectedArticle(article)}
             onDeleteArticles={handleDeleteArticles}

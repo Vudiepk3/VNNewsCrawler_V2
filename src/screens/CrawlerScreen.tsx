@@ -2,9 +2,11 @@ import React, { useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  ChevronRight,
   Code2,
   Copy,
   FileUp,
+  FolderTree,
   Minus,
   Play,
   Plus,
@@ -14,6 +16,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { CategoryPickerModal } from '../components/CategoryPickerModal';
+import {
+  getCategoryCatalog,
+  getParentSlugForSelection,
+  resolveCategoryLabel,
+} from '../shared/categoryCatalog';
 import {
   NEWS_SOURCES,
   SAMPLE_URLS_BY_SOURCE,
@@ -57,19 +65,26 @@ export const CrawlerScreen: React.FC<Props> = ({
   onOpenLibrary,
 }) => {
   const [showYamlModal, setShowYamlModal] = useState(false);
+  const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [yamlCopied, setYamlCopied] = useState(false);
   const [backendInput, setBackendInput] = useState(backendUrl);
   const [checkingBackend, setCheckingBackend] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const currentSource = NEWS_SOURCES[config.webname];
+  const currentCatalog = getCategoryCatalog(config.webname);
+  const activeParentSlug = getParentSlugForSelection(config.webname, config.articleType);
+  const activeParentNode = activeParentSlug
+    ? currentCatalog.parents.find((p) => p.slug === activeParentSlug) || null
+    : null;
+  const selectedCategoryLabel = resolveCategoryLabel(config.webname, config.articleType);
   const yamlContent = buildYamlPreview(config);
 
   const handleSelectSource = (sourceId: NewsSourceId) => {
-    const firstCat = NEWS_SOURCES[sourceId].categories.find((c) => c.slug !== 'trang-chu' && c.slug !== 'all')?.slug || 'trang-chu';
+    const firstParent = getCategoryCatalog(sourceId).parents[0]?.slug || 'trang-chu';
     onChangeConfig({
       webname: sourceId,
-      articleType: firstCat,
+      articleType: firstParent,
     });
   };
 
@@ -207,30 +222,110 @@ export const CrawlerScreen: React.FC<Props> = ({
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    03. Chuyên mục & Số trang ({currentSource.categories.length - 2} chuyên mục)
+                    03. Chuyên mục & Số trang ({currentCatalog.parents.length} mục cha)
                   </h2>
                 </div>
 
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {currentSource.categories.map((cat) => {
-                    const selected = config.articleType === cat.slug;
+                {/* Main Category Picker Trigger */}
+                <button
+                  type="button"
+                  disabled={progress.isRunning}
+                  onClick={() => setShowCategoryPicker(true)}
+                  className="mt-3 flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-800"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <FolderTree className="h-4 w-4 shrink-0 text-red-700 dark:text-red-400" />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        Chuyên mục đang chọn (tìm kiếm & cây cha–con)
+                      </div>
+                      <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {selectedCategoryLabel}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-red-700 dark:text-red-400">
+                    <span>Chọn</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                </button>
+
+                {/* Quick Access Chips */}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {[
+                    { slug: 'trang-chu', label: 'Trang chủ' },
+                    { slug: 'all', label: `Tất cả (${currentCatalog.parents.length})` },
+                    ...currentCatalog.parents.slice(0, 6).map((p) => ({ slug: p.slug, label: p.name })),
+                  ].map((item) => {
+                    const selected =
+                      config.articleType === item.slug ||
+                      (activeParentSlug === item.slug && item.slug !== 'all' && item.slug !== 'trang-chu');
                     return (
                       <button
-                        key={cat.slug}
+                        key={item.slug}
                         type="button"
                         disabled={progress.isRunning}
-                        onClick={() => onChangeConfig({ articleType: cat.slug })}
-                        className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                        onClick={() => onChangeConfig({ articleType: item.slug })}
+                        className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                           selected
                             ? 'border-red-700 bg-red-700 text-white'
                             : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700'
                         }`}
                       >
-                        {cat.label}
+                        {item.label}
                       </button>
                     );
                   })}
+                  <button
+                    type="button"
+                    disabled={progress.isRunning}
+                    onClick={() => setShowCategoryPicker(true)}
+                    className="min-h-[34px] rounded-lg border border-dashed border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+                  >
+                    + Xem tất cả ({currentCatalog.parents.length})
+                  </button>
                 </div>
+
+                {/* Inline Subcategories Strip when active parent has children */}
+                {activeParentNode && activeParentNode.subcategories.length > 0 && (
+                  <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50">
+                    <div className="mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      Chuyên mục con của {activeParentNode.name}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        disabled={progress.isRunning}
+                        onClick={() => onChangeConfig({ articleType: activeParentNode.slug })}
+                        className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          config.articleType === activeParentNode.slug
+                            ? 'border-slate-900 bg-slate-900 text-white dark:border-red-700 dark:bg-red-700'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                        }`}
+                      >
+                        Toàn bộ {activeParentNode.name}
+                      </button>
+                      {activeParentNode.subcategories.map((sub) => {
+                        const subSelected = config.articleType === sub.slug;
+                        return (
+                          <button
+                            key={sub.slug}
+                            type="button"
+                            disabled={progress.isRunning}
+                            onClick={() => onChangeConfig({ articleType: sub.slug })}
+                            className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                              subSelected
+                                ? 'border-red-700 bg-red-700 text-white'
+                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                            }`}
+                          >
+                            {sub.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <div>
@@ -657,6 +752,17 @@ export const CrawlerScreen: React.FC<Props> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Category Tree Picker Modal */}
+      {showCategoryPicker && (
+        <CategoryPickerModal
+          mode="crawler"
+          sourceId={config.webname}
+          selectedSlug={config.articleType}
+          onSelect={(slug) => onChangeConfig({ articleType: slug })}
+          onClose={() => setShowCategoryPicker(false)}
+        />
       )}
     </div>
   );

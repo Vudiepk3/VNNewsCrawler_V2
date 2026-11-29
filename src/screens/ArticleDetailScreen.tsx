@@ -1,12 +1,14 @@
 import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
   ExternalLink,
   FileText,
+  FolderOpen,
   Image as ImageIcon,
   Minus,
   Plus,
@@ -15,6 +17,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import { resolveCategoryLabel } from '../shared/categoryCatalog';
 import { NEWS_SOURCES, getDisplayTimestamp } from '../shared/types';
 import type { CrawledArticle } from '../shared/types';
 import { TikTokPostModal } from '../components/TikTokPostModal';
@@ -22,13 +25,18 @@ import {
   buildArticleTxtExport,
   buildFullArticleText,
   copyTextToClipboard,
-  downloadAllArticleImages,
+  downloadMissingArticleImages,
   downloadSingleImage,
   exportTextFile,
   formatDateTime,
   formatRelativeTime,
+  getExpectedImageFileName,
+  getMissingDownloadIndices,
   getRawFileUrl,
+  getReadyImagePathsForArticle,
+  recordDeviceDownloadedName,
   shareArticleContent,
+  truncateTextForTikTok,
 } from '../lib/shareUtils';
 
 interface Props {
@@ -46,11 +54,12 @@ export const ArticleDetailScreen: React.FC<Props> = ({
 }) => {
   const [fontScale, setFontScale] = useState(1);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [showTikTokModal, setShowTikTokModal] = useState(false);
+  const [tikTokInitialMode, setTikTokInitialMode] = useState<'first' | 'all' | null>(null);
   const [copySectionModal, setCopySectionModal] = useState<{ label: string; text: string } | null>(null);
   const [imageActionIndex, setImageActionIndex] = useState<number | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [downloadTick, setDownloadTick] = useState(0);
 
   const pressTimer = useRef<number | null>(null);
 
@@ -59,9 +68,21 @@ export const ArticleDetailScreen: React.FC<Props> = ({
     .map((p) => p.trim())
     .filter(Boolean);
 
-  const sourceName = NEWS_SOURCES[article.sourceId]?.displayName || article.sourceId;
+  const sourceMeta = NEWS_SOURCES[article.sourceId];
+  const sourceName = sourceMeta?.displayName || article.sourceId;
+  const folderName = sourceMeta?.folderName || article.sourceId;
+  const categoryLabel = resolveCategoryLabel(article.sourceId, article.categorySlug);
   const displayTs = getDisplayTimestamp(article);
   const imageCount = article.localImagePaths.length;
+
+  // Track smart duplicate-free downloaded state + ready local images
+  void downloadTick;
+  const readyImagePaths = getReadyImagePathsForArticle(article);
+  const missingDownloadIndices = getMissingDownloadIndices(article);
+  const missingCount = missingDownloadIndices.length;
+  const deviceDownloadedCount = imageCount - missingCount;
+  const hasAllOnDevice = imageCount > 0 && missingCount === 0;
+  const isFirstDownloaded = imageCount > 0 && !missingDownloadIndices.includes(0);
 
   const startHold = (cb: () => void) => {
     pressTimer.current = window.setTimeout(() => {
@@ -82,22 +103,43 @@ export const ArticleDetailScreen: React.FC<Props> = ({
     onNotify(ok ? 'success' : 'error', ok ? 'Đã sao chép toàn bộ nội dung bài viết' : 'Không thể sao chép');
   };
 
+  const handleDownloadOneByIndex = async (idx: number) => {
+    const rel = article.localImagePaths[idx];
+    if (!rel) return;
+    const expectedName = getExpectedImageFileName(article, rel, idx);
+    await downloadSingleImage(rel, expectedName);
+    recordDeviceDownloadedName(article.id, expectedName);
+    setDownloadTick((t) => t + 1);
+  };
+
   const handleDownloadFirstImage = async () => {
     if (imageCount === 0) return;
     try {
-      await downloadSingleImage(article.localImagePaths[0]);
+      await handleDownloadOneByIndex(0);
       onNotify('success', 'Đã tải ảnh #1 về máy');
     } catch {
       onNotify('error', 'Không thể tải ảnh #1');
     }
   };
 
-  const handleDownloadAllImages = async () => {
+  const handleDownloadSmartImages = async () => {
     if (imageCount === 0) return;
+    if (hasAllOnDevice) {
+      onNotify('info', `Đã tải đủ (${imageCount}/${imageCount}) ảnh trước đó, không tải trùng lặp.`);
+      return;
+    }
     setIsBusy(true);
     try {
-      const saved = await downloadAllArticleImages(article);
-      onNotify('success', `Đã tải hết ${saved}/${imageCount} ảnh về máy`);
+      const res = await downloadMissingArticleImages(article);
+      setDownloadTick((t) => t + 1);
+      if (res.newlyDownloaded > 0 && res.alreadyExisted > 0) {
+        onNotify(
+          'success',
+          `Đã tải thêm ${res.newlyDownloaded} ảnh còn thiếu (${res.alreadyExisted} ảnh đã có sẵn)`,
+        );
+      } else {
+        onNotify('success', `Đã tải đủ ${res.total}/${res.total} ảnh về máy`);
+      }
     } catch {
       onNotify('error', 'Không thể tải toàn bộ ảnh');
     } finally {
@@ -105,13 +147,13 @@ export const ArticleDetailScreen: React.FC<Props> = ({
     }
   };
 
-  const handleTikTokClick = () => {
-    if (imageCount === 0) {
-      onNotify('warning', 'Không đăng được lên TikTok do bài viết không có ảnh!');
+  const handleOpenTikTok = (mode: 'first' | 'all') => {
+    if (readyImagePaths.length === 0) {
+      onNotify('warning', 'Chưa có ảnh nào được lưu xuống để chia sẻ lên TikTok!');
       return;
     }
-    void copyTextToClipboard(buildFullArticleText(article));
-    setShowTikTokModal(true);
+    void copyTextToClipboard(truncateTextForTikTok(buildFullArticleText(article)));
+    setTikTokInitialMode(mode);
   };
 
   const handleShare = async () => {
@@ -127,7 +169,7 @@ export const ArticleDetailScreen: React.FC<Props> = ({
   };
 
   return (
-    <div className="mx-auto max-w-3xl pb-12">
+    <div className="mx-auto max-w-[760px] pb-12">
       {/* Sticky TopAppBar */}
       <div className="sticky top-0 z-20 -mx-4 mb-5 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-md md:mx-0 md:rounded-2xl md:border dark:border-slate-800 dark:bg-slate-900/95">
         <button
@@ -178,20 +220,113 @@ export const ArticleDetailScreen: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Article Header */}
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-          <span className="font-semibold text-red-700 dark:text-red-400">{sourceName}</span>
-          <span aria-hidden="true">·</span>
-          <span>{article.categorySlug}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">
-            {article.publishedAt > 0 ? 'Đăng' : 'Tải'} {formatDateTime(displayTs)} ({formatRelativeTime(displayTs)})
-          </span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{article.wordCount} từ</span>
+      {/* Source / Category / Word Count Meta Row */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+        <span className="font-semibold text-red-700 dark:text-red-400">{sourceName}</span>
+        <span aria-hidden="true">·</span>
+        <span>{categoryLabel}</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">{article.wordCount} từ</span>
+        {imageCount > 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">{imageCount} ảnh</span>
+          </>
+        )}
+      </div>
+
+      {/* Feature Action Panel ABOVE Article Title */}
+      <section className="mt-3.5 space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/70">
+        <div className={`grid gap-2.5 ${imageCount > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          <button
+            type="button"
+            onClick={handleCopyFull}
+            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            <Copy className="h-4 w-4" />
+            <span>Copy nội dung</span>
+          </button>
+
+          {imageCount > 0 && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={handleDownloadSmartImages}
+              className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-50 ${
+                hasAllOnDevice
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              {hasAllOnDevice ? <CheckCircle2 className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+              <span>
+                {hasAllOnDevice
+                  ? `Đã tải đủ (${imageCount})`
+                  : deviceDownloadedCount > 0
+                    ? `Tải thêm (${missingCount})`
+                    : `Tải ảnh (${imageCount})`}
+              </span>
+            </button>
+          )}
         </div>
 
+        {/* Saved Image Status & Path */}
+        {imageCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs text-slate-600 dark:bg-slate-950/60 dark:text-slate-300">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <FolderOpen className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <span className="truncate font-mono-data">
+                result/{folderName}/{article.articleTag}/
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 font-medium">
+              {hasAllOnDevice ? (
+                <span className="text-emerald-700 dark:text-emerald-400">Đã tải đủ ({imageCount})</span>
+              ) : isFirstDownloaded ? (
+                <span className="text-emerald-700 dark:text-emerald-400">Đã tải #1</span>
+              ) : (
+                <span className="text-slate-500">Sẵn sàng {readyImagePaths.length}/{imageCount} ảnh</span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TikTok Share Buttons (0 -> hidden + hint, 1 -> single button, >1 -> first on top + All below) */}
+        {readyImagePaths.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 px-3.5 py-2.5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-950/40 dark:text-slate-400">
+            {imageCount === 0
+              ? 'Bài viết không có ảnh nên chưa thể chia sẻ lên TikTok.'
+              : 'Chưa có đường link ảnh lưu xuống — hãy bấm Tải ảnh trước để mở khóa chia sẻ TikTok.'}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => handleOpenTikTok('first')}
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-800"
+            >
+              <Video className="h-4 w-4" />
+              <span>Chia sẻ ảnh đầu tiên lên TikTok</span>
+            </button>
+
+            {readyImagePaths.length > 1 && (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleOpenTikTok('all')}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              >
+                <Video className="h-4 w-4 text-red-700 dark:text-red-400" />
+                <span>Chia sẻ All lên TikTok ({readyImagePaths.length} ảnh)</span>
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Article Title & Timestamp BELOW Action Panel */}
+      <header className="mt-6 space-y-2.5">
         <h1
           onPointerDown={() => startHold(() => setCopySectionModal({ label: 'Tiêu đề', text: article.title }))}
           onPointerUp={cancelHold}
@@ -205,43 +340,17 @@ export const ArticleDetailScreen: React.FC<Props> = ({
         >
           {article.title}
         </h1>
-      </header>
 
-      {/* Primary 3-Button Action Block */}
-      <div className="mt-5 space-y-2.5">
-        <div className={`grid gap-2.5 ${imageCount > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-          <button
-            type="button"
-            onClick={handleCopyFull}
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-          >
-            <Copy className="h-4 w-4" />
-            <span>Copy nội dung</span>
-          </button>
-
-          {imageCount > 0 && (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={handleDownloadAllImages}
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-            >
-              <Download className="h-4 w-4" />
-              <span>Tải ảnh ({imageCount})</span>
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+          <span className="tabular-nums">
+            {article.publishedAt > 0 ? 'Đăng' : 'Lưu'} {formatDateTime(displayTs)} ({formatRelativeTime(displayTs)})
+          </span>
         </div>
 
-        <button
-          type="button"
-          disabled={isBusy}
-          onClick={handleTikTokClick}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-800"
-        >
-          <Video className="h-4 w-4" />
-          <span>Đăng bài lên TikTok</span>
-        </button>
-      </div>
+        <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          Mẹo: Nhấn giữ tiêu đề, sapo hoặc đoạn văn để mở menu sao chép nhanh · Chạm ảnh để phóng to
+        </p>
+      </header>
 
       {/* Cover Image with Floating "Tải ảnh #1" */}
       {imageCount > 0 && (
@@ -319,10 +428,10 @@ export const ArticleDetailScreen: React.FC<Props> = ({
             <button
               type="button"
               disabled={isBusy}
-              onClick={handleDownloadAllImages}
+              onClick={handleDownloadSmartImages}
               className="text-xs font-semibold text-red-700 hover:underline dark:text-red-400"
             >
-              Tải tất cả
+              {hasAllOnDevice ? `Đã tải đủ (${imageCount})` : 'Tải tất cả'}
             </button>
           </div>
 
@@ -352,7 +461,7 @@ export const ArticleDetailScreen: React.FC<Props> = ({
                   onClick={async (e) => {
                     e.stopPropagation();
                     try {
-                      await downloadSingleImage(relPath);
+                      await handleDownloadOneByIndex(idx);
                       onNotify('success', `Đã tải ảnh #${idx + 1}`);
                     } catch {
                       onNotify('error', 'Không thể tải ảnh');
@@ -444,10 +553,11 @@ export const ArticleDetailScreen: React.FC<Props> = ({
       )}
 
       {/* TikTok Post Studio Modal */}
-      {showTikTokModal && (
+      {tikTokInitialMode !== null && (
         <TikTokPostModal
           article={article}
-          onClose={() => setShowTikTokModal(false)}
+          initialMode={tikTokInitialMode}
+          onClose={() => setTikTokInitialMode(null)}
           onNotify={onNotify}
         />
       )}
@@ -528,7 +638,7 @@ export const ArticleDetailScreen: React.FC<Props> = ({
                   const idx = imageActionIndex;
                   setImageActionIndex(null);
                   try {
-                    await downloadSingleImage(article.localImagePaths[idx]);
+                    await handleDownloadOneByIndex(idx);
                     onNotify('success', `Đã tải ảnh #${idx + 1}`);
                   } catch {
                     onNotify('error', 'Không thể tải ảnh');
@@ -583,7 +693,7 @@ export const ArticleDetailScreen: React.FC<Props> = ({
                 type="button"
                 onClick={async () => {
                   try {
-                    await downloadSingleImage(article.localImagePaths[lightboxIndex]);
+                    await handleDownloadOneByIndex(lightboxIndex);
                     onNotify('success', `Đã tải ảnh #${lightboxIndex + 1}`);
                   } catch {
                     onNotify('error', 'Không thể tải ảnh');

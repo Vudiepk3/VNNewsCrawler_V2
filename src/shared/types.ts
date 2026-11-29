@@ -102,15 +102,15 @@ export const NEWS_SOURCES: Record<NewsSourceId, NewsSourceMeta> = {
 
 export const SAMPLE_URLS_BY_SOURCE: Record<NewsSourceId, string[]> = {
   vnexpress: [
-    'https://vnexpress.net/khoa-hoc',
+    'https://vnexpress.net/khoa-hoc-cong-nghe',
     'https://vnexpress.net/thoi-su',
   ],
   dantri: [
-    'https://dantri.com.vn/suc-manh-so.htm',
+    'https://dantri.com.vn/kinh-doanh.htm',
     'https://dantri.com.vn/thoi-su.htm',
   ],
   vietnamnet: [
-    'https://vietnamnet.vn/thong-tin-truyen-thong',
+    'https://vietnamnet.vn/cong-nghe',
     'https://vietnamnet.vn/kinh-doanh',
   ],
 };
@@ -129,7 +129,7 @@ export const DEFAULT_CRAWL_CONFIG: CrawlConfig = {
   webname: 'vnexpress',
   task: 'type',
   urlsText: '',
-  articleType: 'khoa-hoc',
+  articleType: 'khoa-hoc-cong-nghe',
   totalPages: 1,
   numWorkers: 4,
   autoDetectSourceInUrlMode: true,

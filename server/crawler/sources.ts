@@ -1,10 +1,11 @@
-import { NEWS_SOURCES } from '../../src/shared/types.ts';
 import type { NewsSourceId } from '../../src/shared/types.ts';
+import { resolveCategoryPageUrl } from '../../src/shared/categoryCatalog.ts';
 
 const ALLOWED_CRAWL_HOSTS = new Set<string>([
   'vnexpress.net',
   'www.vnexpress.net',
   'm.vnexpress.net',
+  'video.vnexpress.net',
   'dantri.com.vn',
   'www.dantri.com.vn',
   'm.dantri.com.vn',
@@ -101,17 +102,5 @@ export function isArticleUrl(sourceId: NewsSourceId, rawUrl: string): boolean {
 }
 
 export function buildCategoryPageUrl(sourceId: NewsSourceId, categorySlug: string, pageNum: number): string {
-  const base = NEWS_SOURCES[sourceId].baseUrl;
-  if (categorySlug === 'trang-chu') {
-    return base;
-  }
-
-  switch (sourceId) {
-    case 'vnexpress':
-      return pageNum <= 1 ? `${base}/${categorySlug}` : `${base}/${categorySlug}-p${pageNum}`;
-    case 'dantri':
-      return pageNum <= 1 ? `${base}/${categorySlug}.htm` : `${base}/${categorySlug}/trang-${pageNum}.htm`;
-    case 'vietnamnet':
-      return pageNum <= 1 ? `${base}/${categorySlug}` : `${base}/${categorySlug}-page${pageNum}`;
-  }
+  return resolveCategoryPageUrl(sourceId, categorySlug, pageNum);
 }

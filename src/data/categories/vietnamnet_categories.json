@@ -1,0 +1,503 @@
+[
+    {
+        "name": "",
+        "url": "https://vietnamnet.vn/",
+        "routeractive": "",
+        "subcategories": []
+    },
+    {
+        "name": "Chính trị",
+        "url": "https://vietnamnet.vn/chinh-tri",
+        "routeractive": "/chinh-tri",
+        "subcategories": [
+            {
+                "name": "Sự kiện",
+                "url": "https://vietnamnet.vn/chinh-tri/su-kien"
+            },
+            {
+                "name": "Xây dựng đảng",
+                "url": "https://vietnamnet.vn/chinh-tri/xay-dung-dang"
+            },
+            {
+                "name": "Đối ngoại",
+                "url": "https://vietnamnet.vn/chinh-tri/doi-ngoai"
+            },
+            {
+                "name": "Bàn luận",
+                "url": "https://vietnamnet.vn/chinh-tri/ban-luan"
+            },
+            {
+                "name": "Kỷ nguyên mới của dân tộc",
+                "url": "https://vietnamnet.vn/chinh-tri/ky-nguyen-moi-cua-dan-toc"
+            },
+            {
+                "name": "Quốc phòng",
+                "url": "https://vietnamnet.vn/chinh-tri/quoc-phong"
+            },
+            {
+                "name": "Quốc hội",
+                "url": "https://vietnamnet.vn/chinh-tri/quoc-hoi-khoa-xvi"
+            },
+            {
+                "name": "Nghị quyết 57",
+                "url": "https://vietnamnet.vn/nghi-quyet-57"
+            }
+        ]
+    },
+    {
+        "name": "Thời sự",
+        "url": "https://vietnamnet.vn/thoi-su",
+        "routeractive": "/thoi-su",
+        "subcategories": [
+            {
+                "name": "Dân sinh",
+                "url": "https://vietnamnet.vn/thoi-su/dan-sinh"
+            },
+            {
+                "name": "Giao thông",
+                "url": "https://vietnamnet.vn/thoi-su/giao-thong"
+            },
+            {
+                "name": "Tin nóng",
+                "url": "https://vietnamnet.vn/thoi-su/tin-nong"
+            },
+            {
+                "name": "Đô thị",
+                "url": "https://vietnamnet.vn/thoi-su/do-thi"
+            },
+            {
+                "name": "Pháp luật",
+                "url": "https://vietnamnet.vn/thoi-su/phap-luat"
+            }
+        ]
+    },
+    {
+        "name": "Kinh doanh",
+        "url": "https://vietnamnet.vn/kinh-doanh",
+        "routeractive": "/kinh-doanh",
+        "subcategories": [
+            {
+                "name": "Net Zero",
+                "url": "https://vietnamnet.vn/net-zero"
+            },
+            {
+                "name": "Tài chính",
+                "url": "https://vietnamnet.vn/kinh-doanh/tai-chinh"
+            },
+            {
+                "name": "Đầu tư",
+                "url": "https://vietnamnet.vn/kinh-doanh/dau-tu"
+            },
+            {
+                "name": "Thị trường",
+                "url": "https://vietnamnet.vn/kinh-doanh/thi-truong"
+            },
+            {
+                "name": "Doanh nhân",
+                "url": "https://vietnamnet.vn/kinh-doanh/doanh-nhan"
+            },
+            {
+                "name": "Tư vấn tài chính",
+                "url": "https://vietnamnet.vn/kinh-doanh/tu-van-tai-chinh"
+            }
+        ]
+    },
+    {
+        "name": "Dân tộc và Tôn giáo",
+        "url": "https://vietnamnet.vn/dan-toc-ton-giao",
+        "routeractive": "/dan-toc-ton-giao",
+        "subcategories": [
+            {
+                "name": "Tin tức",
+                "url": "https://vietnamnet.vn/dan-toc-ton-giao/tin-tuc"
+            },
+            {
+                "name": "Sắc màu Việt Nam",
+                "url": "https://vietnamnet.vn/dan-toc-ton-giao/sac-mau-viet-nam"
+            },
+            {
+                "name": "Chính sách phát triển",
+                "url": "https://vietnamnet.vn/dan-toc-ton-giao/chinh-sach-phat-trien"
+            },
+            {
+                "name": "Nhân vật",
+                "url": "https://vietnamnet.vn/dan-toc-ton-giao/nhan-vat"
+            },
+            {
+                "name": "Đời sống tôn giáo",
+                "url": "https://vietnamnet.vn/dan-toc-ton-giao/doi-song-ton-giao"
+            },
+            {
+                "name": "Tư vấn",
+                "url": "https://vietnamnet.vn/dan-toc-ton-giao/tu-van"
+            }
+        ]
+    },
+    {
+        "name": "Giáo dục",
+        "url": "https://vietnamnet.vn/giao-duc",
+        "routeractive": "/giao-duc",
+        "subcategories": [
+            {
+                "name": "Nhà trường",
+                "url": "https://vietnamnet.vn/giao-duc/nha-truong"
+            },
+            {
+                "name": "Chân dung",
+                "url": "https://vietnamnet.vn/giao-duc/chan-dung"
+            },
+            {
+                "name": "Góc phụ huynh",
+                "url": "https://vietnamnet.vn/giao-duc/goc-phu-huynh"
+            },
+            {
+                "name": "Tuyển sinh",
+                "url": "https://vietnamnet.vn/giao-duc/tuyen-sinh"
+            },
+            {
+                "name": "Du học",
+                "url": "https://vietnamnet.vn/giao-duc/du-hoc"
+            },
+            {
+                "name": "Học Tiếng Anh",
+                "url": "https://vietnamnet.vn/giao-duc/hoc-tieng-anh"
+            },
+            {
+                "name": "Trắc nghiệm",
+                "url": "https://vietnamnet.vn/giao-duc/trac-nghiem"
+            },
+            {
+                "name": "Khoa học",
+                "url": "https://vietnamnet.vn/giao-duc/khoa-hoc"
+            },
+            {
+                "name": "AI CONTEST",
+                "url": "https://vietnamnet.vn/giao-duc/ai-contest"
+            },
+            {
+                "name": "Điểm thi THPT",
+                "url": "https://vietnamnet.vn/giao-duc/diem-thi/tra-cuu-diem-thi-tot-nghiep-thpt#vnn_source=camp&vnn_medium=menu-top&vnn_campaign=tuyen-sinh-dh-cd&vnn_term"
+            },
+            {
+                "name": "Điểm chuẩn CĐ-ĐH",
+                "url": "https://vietnamnet.vn/giao-duc/diem-thi/tra-cuu-diem-chuan-cd-dh#vnn_source=camp&vnn_medium=menu-top&vnn_campaign=tuyen-sinh-dh-cd&vnn_term"
+            }
+        ]
+    },
+    {
+        "name": "Thế giới",
+        "url": "https://vietnamnet.vn/the-gioi",
+        "routeractive": "/the-gioi",
+        "subcategories": [
+            {
+                "name": "Bình luận quốc tế",
+                "url": "https://vietnamnet.vn/the-gioi/binh-luan-quoc-te"
+            },
+            {
+                "name": "Chân dung",
+                "url": "https://vietnamnet.vn/the-gioi/chan-dung"
+            },
+            {
+                "name": "Hồ sơ",
+                "url": "https://vietnamnet.vn/the-gioi/ho-so"
+            },
+            {
+                "name": "Thế giới đó đây",
+                "url": "https://vietnamnet.vn/the-gioi/the-gioi-do-day"
+            },
+            {
+                "name": "Việt Nam và thế giới",
+                "url": "https://vietnamnet.vn/the-gioi/viet-nam-va-the-gioi"
+            },
+            {
+                "name": "Quân sự",
+                "url": "https://vietnamnet.vn/the-gioi/quan-su"
+            }
+        ]
+    },
+    {
+        "name": "Thể thao",
+        "url": "https://vietnamnet.vn/the-thao",
+        "routeractive": "/the-thao",
+        "subcategories": [
+            {
+                "name": "Bóng đá Việt Nam",
+                "url": "https://vietnamnet.vn/the-thao/bong-da-viet-nam"
+            },
+            {
+                "name": "Bóng đá quốc tế",
+                "url": "https://vietnamnet.vn/the-thao/bong-da-quoc-te"
+            },
+            {
+                "name": "Tin chuyển nhượng",
+                "url": "https://vietnamnet.vn/the-thao/tin-chuyen-nhuong"
+            },
+            {
+                "name": "Tường thuật trực tiếp",
+                "url": "https://vietnamnet.vn/the-thao/xem-truc-tiep-bong-da"
+            },
+            {
+                "name": "Video thể thao",
+                "url": "https://vietnamnet.vn/the-thao/video-the-thao"
+            },
+            {
+                "name": "Dữ liệu bóng đá",
+                "url": "https://vietnamnet.vn/the-thao/du-lieu-bong-da"
+            },
+            {
+                "name": "Hậu trường",
+                "url": "https://vietnamnet.vn/the-thao/hau-truong"
+            },
+            {
+                "name": "Các môn khác",
+                "url": "https://vietnamnet.vn/the-thao/cac-mon-khac"
+            }
+        ]
+    },
+    {
+        "name": "Văn hóa - Giải trí",
+        "url": "https://vietnamnet.vn/van-hoa-giai-tri",
+        "routeractive": "/van-hoa-giai-tri",
+        "subcategories": [
+            {
+                "name": "Thế giới sao",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/the-gioi-sao"
+            },
+            {
+                "name": "Nhạc",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/nhac"
+            },
+            {
+                "name": "Phim - Truyền hình",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/phim-truyen-hinh"
+            },
+            {
+                "name": "Sách",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/sach"
+            },
+            {
+                "name": "Mỹ thuật - Sân khấu",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/my-thuat-san-khau"
+            },
+            {
+                "name": "Di sản",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/di-san"
+            },
+            {
+                "name": "LHP châu Á Đà Nẵng - DANAFF",
+                "url": "https://vietnamnet.vn/van-hoa-giai-tri/danaff"
+            }
+        ]
+    },
+    {
+        "name": "Đời sống",
+        "url": "https://vietnamnet.vn/doi-song",
+        "routeractive": "/doi-song",
+        "subcategories": [
+            {
+                "name": "Gia đình",
+                "url": "https://vietnamnet.vn/doi-song/gia-dinh"
+            },
+            {
+                "name": "Chuyện lạ",
+                "url": "https://vietnamnet.vn/doi-song/chuyen-la"
+            },
+            {
+                "name": "Ẩm thực",
+                "url": "https://vietnamnet.vn/doi-song/am-thuc"
+            },
+            {
+                "name": "Giới trẻ",
+                "url": "https://vietnamnet.vn/doi-song/gioi-tre"
+            },
+            {
+                "name": "Mẹo vặt",
+                "url": "https://vietnamnet.vn/doi-song/meo-vat"
+            },
+            {
+                "name": "Tâm sự",
+                "url": "https://vietnamnet.vn/doi-song/tam-su"
+            }
+        ]
+    },
+    {
+        "name": "Tuần Việt Nam",
+        "url": "https://vietnamnet.vn/tuan-viet-nam",
+        "routeractive": "/tuan-viet-nam",
+        "subcategories": []
+    },
+    {
+        "name": "Sức khỏe",
+        "url": "https://vietnamnet.vn/suc-khoe",
+        "routeractive": "/suc-khoe",
+        "subcategories": [
+            {
+                "name": "Tin tức",
+                "url": "https://vietnamnet.vn/suc-khoe/suc-khoe-24h"
+            },
+            {
+                "name": "Làm đẹp",
+                "url": "https://vietnamnet.vn/suc-khoe/lam-dep"
+            },
+            {
+                "name": "Tư vấn sức khỏe",
+                "url": "https://vietnamnet.vn/suc-khoe/tu-van-suc-khoe"
+            },
+            {
+                "name": "Đàn ông",
+                "url": "https://vietnamnet.vn/suc-khoe/dan-ong"
+            },
+            {
+                "name": "Các loại bệnh",
+                "url": "https://vietnamnet.vn/suc-khoe/benh"
+            }
+        ]
+    },
+    {
+        "name": "Công nghệ",
+        "url": "https://vietnamnet.vn/cong-nghe",
+        "routeractive": "/cong-nghe",
+        "subcategories": [
+            {
+                "name": "Thị trường",
+                "url": "https://vietnamnet.vn/cong-nghe/thi-truong"
+            },
+            {
+                "name": "Chuyển đổi số",
+                "url": "https://vietnamnet.vn/cong-nghe/chuyen-doi-so"
+            },
+            {
+                "name": "Hạ tầng số",
+                "url": "https://vietnamnet.vn/cong-nghe/ha-tang-so"
+            },
+            {
+                "name": "An ninh mạng",
+                "url": "https://vietnamnet.vn/cong-nghe/an-ninh-mang"
+            },
+            {
+                "name": "Sản phẩm",
+                "url": "https://vietnamnet.vn/cong-nghe/san-pham"
+            },
+            {
+                "name": "AI",
+                "url": "https://vietnamnet.vn/cong-nghe/ai"
+            }
+        ]
+    },
+    {
+        "name": "Xe",
+        "url": "https://vietnamnet.vn/oto-xe-may",
+        "routeractive": "/oto-xe-may",
+        "subcategories": [
+            {
+                "name": "Xe mới",
+                "url": "https://vietnamnet.vn/oto-xe-may/xe-moi"
+            },
+            {
+                "name": "Khám phá",
+                "url": "https://vietnamnet.vn/oto-xe-may/kham-pha"
+            },
+            {
+                "name": "Sau tay lái",
+                "url": "https://vietnamnet.vn/oto-xe-may/sau-tay-lai"
+            },
+            {
+                "name": "Diễn đàn",
+                "url": "https://vietnamnet.vn/oto-xe-may/dien-dan"
+            },
+            {
+                "name": "Tư vấn",
+                "url": "https://vietnamnet.vn/oto-xe-may/tu-van"
+            },
+            {
+                "name": "Đánh giá xe",
+                "url": "https://vietnamnet.vn/oto-xe-may/danh-gia-xe"
+            },
+            {
+                "name": "Giá xe",
+                "url": "https://vietnamnet.vn/oto-xe-may/gia-xe"
+            },
+            {
+                "name": "Dữ liệu xe",
+                "url": "https://vietnamnet.vn/oto-xe-may/du-lieu-xe"
+            }
+        ]
+    },
+    {
+        "name": "Bất động sản",
+        "url": "https://vietnamnet.vn/bat-dong-san",
+        "routeractive": "/bat-dong-san",
+        "subcategories": [
+            {
+                "name": "Dự án",
+                "url": "https://vietnamnet.vn/bat-dong-san/du-an"
+            },
+            {
+                "name": "Nội thất",
+                "url": "https://vietnamnet.vn/bat-dong-san/noi-that"
+            },
+            {
+                "name": "Tư vấn",
+                "url": "https://vietnamnet.vn/bat-dong-san/kinh-nghiem-tu-van"
+            },
+            {
+                "name": "Thị trường",
+                "url": "https://vietnamnet.vn/bat-dong-san/thi-truong"
+            },
+            {
+                "name": "Nhà đẹp",
+                "url": "https://vietnamnet.vn/bat-dong-san/nha-dep"
+            },
+            {
+                "name": "Cơ hội an cư",
+                "url": "https://vietnamnet.vn/bat-dong-san/kim-oanh-group"
+            }
+        ]
+    },
+    {
+        "name": "Du lịch",
+        "url": "https://vietnamnet.vn/du-lich",
+        "routeractive": "/du-lich",
+        "subcategories": [
+            {
+                "name": "Chuyện của những dòng sông",
+                "url": "https://vietnamnet.vn/du-lich/chuyen-cua-nhung-dong-song-sk0008F1.html"
+            },
+            {
+                "name": "Đi đâu chơi đi",
+                "url": "https://vietnamnet.vn/du-lich/di-dau-choi-di"
+            },
+            {
+                "name": "Ăn Ăn Uống Uống",
+                "url": "https://vietnamnet.vn/du-lich/an-uong"
+            },
+            {
+                "name": "Ngủ Ngủ Nghỉ Nghỉ",
+                "url": "https://vietnamnet.vn/du-lich/ngu-nghi"
+            }
+        ]
+    },
+    {
+        "name": "Bạn đọc",
+        "url": "https://vietnamnet.vn/ban-doc",
+        "routeractive": "/ban-doc",
+        "subcategories": [
+            {
+                "name": "Hồi âm",
+                "url": "https://vietnamnet.vn/ban-doc/hoi-am"
+            },
+            {
+                "name": "Chia sẻ",
+                "url": "https://vietnamnet.vn/ban-doc/chia-se"
+            },
+            {
+                "name": "Thơ",
+                "url": "https://vietnamnet.vn/ban-doc/tho"
+            },
+            {
+                "name": "Ngày mai tươi sáng",
+                "url": "https://vietnamnet.vn/ban-doc/ngay-mai-tuoi-sang"
+            }
+        ]
+    }
+]

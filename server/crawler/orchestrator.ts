@@ -3,6 +3,10 @@ import {
   NEWS_SOURCES,
   parseUrlsText,
 } from '../../src/shared/types.ts';
+import {
+  getTopLevelCrawlSlugs,
+  sanitizeCategoryFilename,
+} from '../../src/shared/categoryCatalog.ts';
 import type {
   CrawlConfig,
   CrawlProgressState,
@@ -99,7 +103,7 @@ class CrawlOrchestrator extends EventEmitter {
         const source = NEWS_SOURCES[config.webname];
         const categoriesToCrawl =
           config.articleType === 'all'
-            ? source.categories.filter((c) => c.slug !== 'all' && c.slug !== 'trang-chu').map((c) => c.slug)
+            ? getTopLevelCrawlSlugs(config.webname)
             : [config.articleType];
 
         appendLog(
@@ -141,7 +145,7 @@ class CrawlOrchestrator extends EventEmitter {
           }
 
           if (discoveredForCat.length > 0) {
-            saveDiscoveredUrls(`${catSlug}.txt`, discoveredForCat);
+            saveDiscoveredUrls(`${sanitizeCategoryFilename(catSlug)}.txt`, discoveredForCat);
           }
         }
       } else {

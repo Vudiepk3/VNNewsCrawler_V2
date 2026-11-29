@@ -163,6 +163,119 @@ export async function shareArticleContent(article: CrawledArticle): Promise<'sha
   return 'copied';
 }
 
+export const MAX_TIKTOK_CAPTION_LENGTH = 3999;
+
+export function truncateTextForTikTok(text: string, maxLength = MAX_TIKTOK_CAPTION_LENGTH): string {
+  const normalized = text.trim();
+  if (normalized.length <= maxLength) {
+    return normalized;
+  }
+  const limit = Math.max(0, maxLength - 3);
+  const sliced = normalized.slice(0, limit);
+  const lastSpace = Math.max(sliced.lastIndexOf(' '), sliced.lastIndexOf('\n'));
+  const cleanCut = lastSpace > Math.floor(limit * 0.65) ? sliced.slice(0, lastSpace) : sliced;
+  return `${cleanCut.trimEnd()}...`;
+}
+
+export function matchesBaseFileName(candidateName: string, baseName: string): boolean {
+  const candLower = candidateName.trim().toLowerCase();
+  const baseLower = baseName.trim().toLowerCase();
+  if (candLower === baseLower) return true;
+  const dotIdx = baseLower.lastIndexOf('.');
+  if (dotIdx <= 0) return false;
+  const stem = baseLower.slice(0, dotIdx);
+  const ext = baseLower.slice(dotIdx);
+  const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escapedExt = ext.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escapedStem}(?:\\s*\\(\\d+\\))?${escapedExt}$`, 'i').test(candLower);
+}
+
+const SAVED_IMAGES_STORAGE_KEY = 'vncrawler_saved_article_images_v1';
+
+export function getDeviceDownloadedNames(articleId: string): string[] {
+  try {
+    const raw = localStorage.getItem(SAVED_IMAGES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Record<string, string[]>;
+    return Array.isArray(parsed[articleId]) ? parsed[articleId] : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordDeviceDownloadedName(articleId: string, fileName: string): string[] {
+  try {
+    const raw = localStorage.getItem(SAVED_IMAGES_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, string[]>) : {};
+    const existing = Array.isArray(parsed[articleId]) ? parsed[articleId] : [];
+    if (!existing.some((e) => matchesBaseFileName(e, fileName))) {
+      existing.push(fileName);
+    }
+    parsed[articleId] = existing;
+    localStorage.setItem(SAVED_IMAGES_STORAGE_KEY, JSON.stringify(parsed));
+    return existing;
+  } catch {
+    return [fileName];
+  }
+}
+
+export function getExpectedImageFileName(article: CrawledArticle, relPath: string, index: number): string {
+  const tail = relPath.split('/').pop()?.split('?')[0] || '';
+  if (tail && /\.(jpg|jpeg|png|webp|gif)$/i.test(tail)) {
+    return `${article.articleTag.slice(0, 32)}_${tail}`;
+  }
+  return `${article.articleTag.slice(0, 32)}_img_${String(index + 1).padStart(2, '0')}.jpg`;
+}
+
+export function getReadyImagePathsForArticle(article: CrawledArticle): string[] {
+  const downloadedNames = getDeviceDownloadedNames(article.id);
+  return article.localImagePaths.filter((rel, idx) => {
+    if (!/^https?:\/\//i.test(rel)) {
+      return true;
+    }
+    const expected = getExpectedImageFileName(article, rel, idx);
+    return downloadedNames.some((n) => matchesBaseFileName(n, expected));
+  });
+}
+
+export function getMissingDownloadIndices(article: CrawledArticle): number[] {
+  const downloadedNames = getDeviceDownloadedNames(article.id);
+  const missing: number[] = [];
+  article.localImagePaths.forEach((rel, idx) => {
+    const expected = getExpectedImageFileName(article, rel, idx);
+    const already = downloadedNames.some((n) => matchesBaseFileName(n, expected));
+    if (!already) missing.push(idx);
+  });
+  return missing;
+}
+
+export async function downloadMissingArticleImages(article: CrawledArticle): Promise<{
+  newlyDownloaded: number;
+  alreadyExisted: number;
+  total: number;
+}> {
+  const total = article.localImagePaths.length;
+  if (total === 0) return { newlyDownloaded: 0, alreadyExisted: 0, total: 0 };
+
+  const missingIndices = getMissingDownloadIndices(article);
+  const alreadyExisted = total - missingIndices.length;
+
+  let newlyDownloaded = 0;
+  for (let i = 0; i < missingIndices.length; i++) {
+    const idx = missingIndices[i];
+    const rel = article.localImagePaths[idx];
+    const targetName = getExpectedImageFileName(article, rel, idx);
+    await downloadSingleImage(rel, targetName);
+    recordDeviceDownloadedName(article.id, targetName);
+    newlyDownloaded++;
+    if (i < missingIndices.length - 1) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+
+  return { newlyDownloaded, alreadyExisted, total };
+}
+
 export interface TikTokPreparedImage {
   file: File;
   previewUrl: string;
@@ -174,7 +287,7 @@ export function buildTikTokCaption(article: CrawledArticle, compact = true): str
   const sourceTag = sourceName.replace(/\s+/g, '');
   const full = buildFullArticleText(article);
   if (!compact) {
-    return `${full}\n\n#${sourceTag} #tintuc #tinmoi #VNNewsCrawler`;
+    return truncateTextForTikTok(`${full}\n\n#${sourceTag} #tintuc #tinmoi #VNNewsCrawler`);
   }
 
   const base = [article.title, article.sapo].filter(Boolean).join('\n\n');
@@ -184,9 +297,9 @@ export function buildTikTokCaption(article: CrawledArticle, compact = true): str
     .find(Boolean);
   let text = firstPara && base.length < 700 ? `${base}\n\n${firstPara}` : base;
   if (text.length > 1800) {
-    text = `${text.slice(0, 1797).trim()}...`;
+    text = truncateTextForTikTok(text, 1800);
   }
-  return `${text}\n\nNguồn: ${sourceName}\n#${sourceTag} #tintuc #tinmoi`;
+  return truncateTextForTikTok(`${text}\n\nNguồn: ${sourceName}\n#${sourceTag} #tintuc #tinmoi`);
 }
 
 async function convertBlobToJpegFile(blob: Blob, fileName: string): Promise<File> {

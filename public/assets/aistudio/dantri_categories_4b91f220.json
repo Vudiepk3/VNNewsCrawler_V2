@@ -1,0 +1,434 @@
+[
+    {
+        "name": "Thế giới",
+        "url": "https://dantri.com.vn/the-gioi.htm",
+        "subcategories": [
+            {
+                "name": "Quân sự",
+                "url": "https://dantri.com.vn/the-gioi/quan-su.htm"
+            },
+            {
+                "name": "Phân tích - Bình luận",
+                "url": "https://dantri.com.vn/the-gioi/phan-tich-binh-luan.htm"
+            },
+            {
+                "name": "Thế giới đó đây",
+                "url": "https://dantri.com.vn/the-gioi/the-gioi-do-day.htm"
+            },
+            {
+                "name": "Kiều bào",
+                "url": "https://dantri.com.vn/the-gioi/kieu-bao.htm"
+            }
+        ]
+    },
+    {
+        "name": "Thời sự",
+        "url": "https://dantri.com.vn/thoi-su.htm",
+        "subcategories": [
+            {
+                "name": "Chính trị",
+                "url": "https://dantri.com.vn/thoi-su/chinh-tri.htm"
+            },
+            {
+                "name": "Đưa Nghị quyết của Đảng vào cuộc sống",
+                "url": "https://dantri.com.vn/thoi-su/dua-nghi-quyet-cua-dang-vao-cuoc-song.htm"
+            },
+            {
+                "name": "Bầu cử Đại biểu Quốc hội",
+                "url": "https://dantri.com.vn/thoi-su/bau-cu-dai-bieu-quoc-hoi.htm"
+            },
+            {
+                "name": "Học tập Bác",
+                "url": "https://dantri.com.vn/thoi-su/hoc-tap-bac.htm"
+            },
+            {
+                "name": "Môi trường",
+                "url": "https://dantri.com.vn/thoi-su/moi-truong.htm"
+            },
+            {
+                "name": "Giao thông",
+                "url": "https://dantri.com.vn/thoi-su/giao-thong.htm"
+            },
+            {
+                "name": "Nóng trên mạng",
+                "url": "https://dantri.com.vn/thoi-su/nong-tren-mang.htm"
+            }
+        ]
+    },
+    {
+        "name": "Pháp luật",
+        "url": "https://dantri.com.vn/phap-luat.htm",
+        "subcategories": [
+            {
+                "name": "Hồ sơ vụ án",
+                "url": "https://dantri.com.vn/phap-luat/ho-so-vu-an.htm"
+            },
+            {
+                "name": "Pháp đình",
+                "url": "https://dantri.com.vn/phap-luat/phap-dinh.htm"
+            }
+        ]
+    },
+    {
+        "name": "Sức khỏe",
+        "url": "https://dantri.com.vn/suc-khoe.htm",
+        "subcategories": [
+            {
+                "name": "Sức khỏe phổi",
+                "url": "https://dantri.com.vn/suc-khoe/suc-khoe-phoi.htm"
+            },
+            {
+                "name": "Ung thư",
+                "url": "https://dantri.com.vn/suc-khoe/ung-thu.htm"
+            },
+            {
+                "name": "Sống khỏe",
+                "url": "https://dantri.com.vn/suc-khoe/song-khoe.htm"
+            },
+            {
+                "name": "Thận & bệnh mạn tính",
+                "url": "https://dantri.com.vn/suc-khoe/than-benh-man-tinh.htm"
+            },
+            {
+                "name": "Tầm soát - Chẩn đoán",
+                "url": "https://dantri.com.vn/suc-khoe/tam-soat-chan-doan.htm"
+            },
+            {
+                "name": "Sinh sản - Hiếm muộn",
+                "url": "https://dantri.com.vn/suc-khoe/sinh-san-hiem-muon.htm"
+            },
+            {
+                "name": "Ngoại thần kinh - Cột sống",
+                "url": "https://dantri.com.vn/suc-khoe/ngoai-than-kinh-cot-song.htm"
+            },
+            {
+                "name": "Chấm dứt cơn đau",
+                "url": "https://dantri.com.vn/suc-khoe/cham-dut-con-dau.htm"
+            },
+            {
+                "name": "Tư vấn y khoa",
+                "url": "https://dantri.com.vn/suc-khoe/tu-van-y-khoa.htm"
+            },
+            {
+                "name": "Thuốc và giải pháp hỗ trợ",
+                "url": "https://dantri.com.vn/suc-khoe/thuoc-va-giai-phap-ho-tro.htm"
+            }
+        ]
+    },
+    {
+        "name": "Đời sống",
+        "url": "https://dantri.com.vn/doi-song.htm",
+        "subcategories": [
+            {
+                "name": "Cộng đồng",
+                "url": "https://dantri.com.vn/doi-song/cong-dong.htm"
+            },
+            {
+                "name": "Thượng lưu",
+                "url": "https://dantri.com.vn/doi-song/thuong-luu.htm"
+            },
+            {
+                "name": "Nhà đẹp",
+                "url": "https://dantri.com.vn/doi-song/nha-dep.htm"
+            },
+            {
+                "name": "Giới trẻ",
+                "url": "https://dantri.com.vn/doi-song/gioi-tre.htm"
+            },
+            {
+                "name": "Chợ online",
+                "url": "https://dantri.com.vn/doi-song/cho-online.htm"
+            },
+            {
+                "name": "Xổ số",
+                "url": "https://dantri.com.vn/xo-so.htm"
+            },
+            {
+                "name": "Cuộc thi ảnh Việt Nam trong tôi",
+                "url": "https://dantri.com.vn/doi-song/cuoc-thi-anh-viet-nam-trong-toi.htm"
+            }
+        ]
+    },
+    {
+        "name": "Du lịch",
+        "url": "https://dantri.com.vn/du-lich.htm",
+        "subcategories": [
+            {
+                "name": "Tin tức",
+                "url": "https://dantri.com.vn/du-lich/tin-tuc.htm"
+            },
+            {
+                "name": "Khám phá",
+                "url": "https://dantri.com.vn/du-lich/kham-pha.htm"
+            },
+            {
+                "name": "Món ngon - Điểm đẹp",
+                "url": "https://dantri.com.vn/du-lich/mon-ngon-diem-dep.htm"
+            },
+            {
+                "name": "Tour hay - Khuyến mại",
+                "url": "https://dantri.com.vn/du-lich/tour-hay-khuyen-mai.htm"
+            },
+            {
+                "name": "Video - Ảnh",
+                "url": "https://dantri.com.vn/du-lich/video-anh.htm"
+            }
+        ]
+    },
+    {
+        "name": "Kinh doanh",
+        "url": "https://dantri.com.vn/kinh-doanh.htm",
+        "subcategories": [
+            {
+                "name": "Tài chính",
+                "url": "https://dantri.com.vn/kinh-doanh/tai-chinh.htm"
+            },
+            {
+                "name": "Chứng khoán",
+                "url": "https://dantri.com.vn/kinh-doanh/chung-khoan.htm"
+            },
+            {
+                "name": "Doanh nghiệp",
+                "url": "https://dantri.com.vn/kinh-doanh/doanh-nghiep.htm"
+            },
+            {
+                "name": "Khởi nghiệp",
+                "url": "https://dantri.com.vn/kinh-doanh/khoi-nghiep.htm"
+            },
+            {
+                "name": "Tiêu dùng",
+                "url": "https://dantri.com.vn/kinh-doanh/tieu-dung.htm"
+            },
+            {
+                "name": "ESG Việt Nam",
+                "url": "https://dantri.com.vn/kinh-doanh/esg-viet-nam.htm"
+            },
+            {
+                "name": "Tin bước cùng Việt Nam",
+                "url": "https://dantri.com.vn/kinh-doanh/tin-buoc-cung-viet-nam.htm"
+            },
+            {
+                "name": "Toàn cảnh kinh tế tư nhân",
+                "url": "https://dantri.com.vn/kinh-doanh/toan-canh-kinh-te-tu-nhan.htm"
+            }
+        ]
+    },
+    {
+        "name": "Bất động sản",
+        "url": "https://dantri.com.vn/bat-dong-san.htm",
+        "subcategories": [
+            {
+                "name": "Dự án",
+                "url": "https://dantri.com.vn/bat-dong-san/du-an.htm"
+            },
+            {
+                "name": "Thị trường",
+                "url": "https://dantri.com.vn/bat-dong-san/thi-truong.htm"
+            },
+            {
+                "name": "Nhà đất",
+                "url": "https://dantri.com.vn/bat-dong-san/nha-dat.htm"
+            },
+            {
+                "name": "Nhịp sống đô thị",
+                "url": "https://dantri.com.vn/bat-dong-san/nhip-song-do-thi.htm"
+            },
+            {
+                "name": "Sống xanh",
+                "url": "https://dantri.com.vn/bat-dong-san/song-xanh.htm"
+            },
+            {
+                "name": "Nội thất",
+                "url": "https://dantri.com.vn/bat-dong-san/noi-that.htm"
+            }
+        ]
+    },
+    {
+        "name": "Thể thao",
+        "url": "https://dantri.com.vn/the-thao.htm",
+        "subcategories": [
+            {
+                "name": "Bóng đá",
+                "url": "https://dantri.com.vn/the-thao/bong-da.htm"
+            },
+            {
+                "name": "Pickleball",
+                "url": "https://dantri.com.vn/the-thao/pickleball.htm"
+            },
+            {
+                "name": "Tennis",
+                "url": "https://dantri.com.vn/the-thao/tennis.htm"
+            },
+            {
+                "name": "Golf",
+                "url": "https://dantri.com.vn/the-thao/golf.htm"
+            },
+            {
+                "name": "Võ thuật - Các môn khác",
+                "url": "https://dantri.com.vn/the-thao/vo-thuat-cac-mon-khac.htm"
+            },
+            {
+                "name": "Hậu trường",
+                "url": "https://dantri.com.vn/the-thao/hau-truong.htm"
+            },
+            {
+                "name": "Thể thao sức bền",
+                "url": "https://dantri.com.vn/the-thao/the-thao-suc-ben/aqua-warriors-van-don-bai-tu-long-bay-2025.htm"
+            },
+            {
+                "name": "Lịch thi đấu",
+                "url": "https://dantri.com.vn/the-thao/lich-thi-dau.htm"
+            }
+        ]
+    },
+    {
+        "name": "Giải trí",
+        "url": "https://dantri.com.vn/giai-tri.htm",
+        "subcategories": [
+            {
+                "name": "Hậu trường",
+                "url": "https://dantri.com.vn/giai-tri/hau-truong.htm"
+            },
+            {
+                "name": "Sách hay",
+                "url": "https://dantri.com.vn/giai-tri/sach-hay.htm"
+            },
+            {
+                "name": "Điện ảnh",
+                "url": "https://dantri.com.vn/giai-tri/dien-anh.htm"
+            },
+            {
+                "name": "Âm nhạc",
+                "url": "https://dantri.com.vn/giai-tri/am-nhac.htm"
+            },
+            {
+                "name": "Thời trang",
+                "url": "https://dantri.com.vn/giai-tri/thoi-trang.htm"
+            },
+            {
+                "name": "Mỹ thuật - Sân khấu",
+                "url": "https://dantri.com.vn/giai-tri/my-thuat-san-khau.htm"
+            }
+        ]
+    },
+    {
+        "name": "Giáo dục",
+        "url": "https://dantri.com.vn/giao-duc.htm",
+        "subcategories": [
+            {
+                "name": "Góc phụ huynh",
+                "url": "https://dantri.com.vn/giao-duc/goc-phu-huynh.htm"
+            },
+            {
+                "name": "Khuyến học",
+                "url": "https://dantri.com.vn/giao-duc/khuyen-hoc.htm"
+            },
+            {
+                "name": "Gương sáng",
+                "url": "https://dantri.com.vn/giao-duc/guong-sang.htm"
+            },
+            {
+                "name": "Giáo dục - Nghề nghiệp",
+                "url": "https://dantri.com.vn/giao-duc/giao-duc-nghe-nghiep.htm"
+            },
+            {
+                "name": "Du học",
+                "url": "https://dantri.com.vn/giao-duc/du-hoc.htm"
+            },
+            {
+                "name": "Tuyển sinh",
+                "url": "https://dantri.com.vn/giao-duc/tuyen-sinh.htm"
+            },
+            {
+                "name": "Dấu ấn người Thầy",
+                "url": "https://dantri.com.vn/giao-duc/dau-an-nguoi-thay.htm"
+            }
+        ]
+    },
+    {
+        "name": "Xe ++",
+        "url": "https://dantri.com.vn/o-to-xe-may.htm",
+        "subcategories": [
+            {
+                "name": "Thị trường xe",
+                "url": "https://dantri.com.vn/o-to-xe-may/thi-truong-xe.htm"
+            },
+            {
+                "name": "Chọn xe",
+                "url": "https://dantri.com.vn/o-to-xe-may/chon-xe.htm"
+            },
+            {
+                "name": "Xe điện",
+                "url": "https://dantri.com.vn/o-to-xe-may/xe-dien.htm"
+            },
+            {
+                "name": "Chăm xe",
+                "url": "https://dantri.com.vn/o-to-xe-may/cham-xe.htm"
+            },
+            {
+                "name": "Diễn đàn xe",
+                "url": "https://dantri.com.vn/o-to-xe-may/dien-dan-xe.htm"
+            },
+            {
+                "name": "Thi lý thuyết bằng lái xe",
+                "url": "https://dantri.com.vn/o-to-xe-may/thi-ly-thuyet-bang-lai-xe.htm"
+            }
+        ]
+    },
+    {
+        "name": "Nội vụ",
+        "url": "https://dantri.com.vn/noi-vu.htm",
+        "subcategories": [
+            {
+                "name": "Chính sách",
+                "url": "https://dantri.com.vn/noi-vu/chinh-sach.htm"
+            },
+            {
+                "name": "Tổ chức bộ máy",
+                "url": "https://dantri.com.vn/noi-vu/to-chuc-bo-may.htm"
+            },
+            {
+                "name": "Tiền lương",
+                "url": "https://dantri.com.vn/noi-vu/tien-luong.htm"
+            },
+            {
+                "name": "Công sở",
+                "url": "https://dantri.com.vn/noi-vu/cong-so.htm"
+            },
+            {
+                "name": "An sinh",
+                "url": "https://dantri.com.vn/noi-vu/an-sinh.htm"
+            },
+            {
+                "name": "Sắp xếp các đơn vị hành chính",
+                "url": "https://dantri.com.vn/noi-vu/sap-xep-cac-don-vi-hanh-chinh.htm"
+            },
+            {
+                "name": "Đại hội Thi đua yêu nước XI",
+                "url": "https://dantri.com.vn/collection/dai-hoi-thi-dua-yeu-nuoc-toan-quoc-lan-thu-xi-7836.htm"
+            }
+        ]
+    },
+    {
+        "name": "Nhân ái",
+        "url": "https://dantri.com.vn/tam-long-nhan-ai.htm",
+        "subcategories": [
+            {
+                "name": "Hoàn cảnh",
+                "url": "https://dantri.com.vn/tam-long-nhan-ai/hoan-canh.htm"
+            },
+            {
+                "name": "Dự án cộng đồng",
+                "url": "https://dantri.com.vn/tam-long-nhan-ai/du-an-cong-dong.htm"
+            },
+            {
+                "name": "Nhịp cầu nhân ái",
+                "url": "https://dantri.com.vn/tam-long-nhan-ai/nhip-cau-nhan-ai.htm"
+            },
+            {
+                "name": "Vượt lên số phận",
+                "url": "https://dantri.com.vn/tam-long-nhan-ai/vuot-len-so-phan.htm"
+            }
+        ]
+    }
+]

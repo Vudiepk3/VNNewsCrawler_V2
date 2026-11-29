@@ -1,0 +1,834 @@
+[
+    {
+        "name": "Mới nhất",
+        "url": "https://vnexpress.net/tin-tuc-24h",
+        "class": "newlest",
+        "data_id": "",
+        "subcategories": []
+    },
+    {
+        "name": "VnE-GO",
+        "url": "https://vnexpress.net/vne-go",
+        "class": "vnego ",
+        "data_id": "1006255",
+        "subcategories": [
+            {
+                "name": "Discover",
+                "url": "https://vnexpress.net/vne-go/discover",
+                "title": "Discover",
+                "data_medium": "Menu-Discover"
+            },
+            {
+                "name": "Shorts",
+                "url": "https://vnexpress.net/vne-go",
+                "title": "Shorts",
+                "data_medium": "Menu-Shorts"
+            },
+            {
+                "name": "Podcasts",
+                "url": "https://vnexpress.net/vne-go/podcast",
+                "title": "Podcasts",
+                "data_medium": "Menu-Podcasts"
+            }
+        ]
+    },
+    {
+        "name": "Thời sự",
+        "url": "https://vnexpress.net/thoi-su",
+        "class": "thoisu ",
+        "data_id": "1001005",
+        "subcategories": [
+            {
+                "name": "Chính trị",
+                "url": "https://vnexpress.net/thoi-su/chinh-tri",
+                "title": "Chính trị",
+                "data_medium": "Menu-ChinhTri"
+            },
+            {
+                "name": "Kỷ nguyên mới",
+                "url": "https://vnexpress.net/thoi-su/huong-toi-ky-nguyen-moi",
+                "title": "Kỷ nguyên mới",
+                "data_medium": "Menu-KyNguyenMoi"
+            },
+            {
+                "name": "Dân sinh",
+                "url": "https://vnexpress.net/thoi-su/dan-sinh",
+                "title": "Dân sinh",
+                "data_medium": "Menu-DanSinh"
+            },
+            {
+                "name": "Việc làm",
+                "url": "https://vnexpress.net/thoi-su/lao-dong-viec-lam",
+                "title": "Việc làm",
+                "data_medium": "Menu-ViecLam"
+            },
+            {
+                "name": "Giao thông",
+                "url": "https://vnexpress.net/thoi-su/giao-thong",
+                "title": "Giao thông",
+                "data_medium": "Menu-GiaoThong"
+            },
+            {
+                "name": "Quỹ Hy vọng",
+                "url": "https://vnexpress.net/thoi-su/quy-hy-vong",
+                "title": "Quỹ Hy vọng",
+                "data_medium": "Menu-QuyHyVong"
+            }
+        ]
+    },
+    {
+        "name": "Thế giới",
+        "url": "https://vnexpress.net/the-gioi",
+        "class": "thegioi ",
+        "data_id": "1001002",
+        "subcategories": [
+            {
+                "name": "Phân tích",
+                "url": "https://vnexpress.net/the-gioi/phan-tich",
+                "title": "Phân tích",
+                "data_medium": "Menu-PhanTich"
+            },
+            {
+                "name": "Tư liệu",
+                "url": "https://vnexpress.net/the-gioi/tu-lieu",
+                "title": "Tư liệu",
+                "data_medium": "Menu-TuLieu"
+            },
+            {
+                "name": "Quân sự",
+                "url": "https://vnexpress.net/the-gioi/quan-su",
+                "title": "Quân sự",
+                "data_medium": "Menu-QuanSu"
+            },
+            {
+                "name": "Cuộc sống đó đây",
+                "url": "https://vnexpress.net/the-gioi/cuoc-song-do-day",
+                "title": "Cuộc sống đó đây",
+                "data_medium": "Menu-CuocSongDoDay"
+            },
+            {
+                "name": "Người Việt 5 châu",
+                "url": "https://vnexpress.net/the-gioi/nguoi-viet-5-chau",
+                "title": "Người Việt 5 châu",
+                "data_medium": "Menu-NguoiViet5Chau"
+            },
+            {
+                "name": "Bắc Mỹ",
+                "url": "https://vnexpress.net/the-gioi/bac-my",
+                "title": "Bắc Mỹ",
+                "data_medium": "Menu-BacMy"
+            }
+        ]
+    },
+    {
+        "name": "Kinh doanh",
+        "url": "https://vnexpress.net/kinh-doanh",
+        "class": "kinhdoanh ",
+        "data_id": "1003159",
+        "subcategories": [
+            {
+                "name": "NetZero",
+                "url": "https://vnexpress.net/kinh-doanh/net-zero",
+                "title": "NetZero",
+                "data_medium": "Menu-Netzero"
+            },
+            {
+                "name": "Quốc tế",
+                "url": "https://vnexpress.net/kinh-doanh/quoc-te",
+                "title": "Quốc tế",
+                "data_medium": "Menu-QuocTe"
+            },
+            {
+                "name": "Doanh nghiệp",
+                "url": "https://vnexpress.net/kinh-doanh/doanh-nghiep",
+                "title": "Doanh nghiệp",
+                "data_medium": "Menu-DoanhNghiep"
+            },
+            {
+                "name": "Chứng khoán",
+                "url": "https://vnexpress.net/kinh-doanh/chung-khoan",
+                "title": "Chứng khoán",
+                "data_medium": "Menu-ChungKhoan"
+            },
+            {
+                "name": "Ebank",
+                "url": "https://vnexpress.net/kinh-doanh/ebank",
+                "title": "Ebank",
+                "data_medium": "Menu-Ebank"
+            },
+            {
+                "name": "Vĩ mô",
+                "url": "https://vnexpress.net/kinh-doanh/vi-mo",
+                "title": "Vĩ mô",
+                "data_medium": "Menu-ViMo"
+            },
+            {
+                "name": "Tiền của tôi",
+                "url": "https://vnexpress.net/kinh-doanh/tien-cua-toi",
+                "title": "Tiền của tôi",
+                "data_medium": "Menu-TienCuaToi"
+            },
+            {
+                "name": "Hàng hóa",
+                "url": "https://vnexpress.net/kinh-doanh/hang-hoa",
+                "title": "Hàng hóa",
+                "data_medium": "Menu-HangHoa"
+            },
+            {
+                "name": "Doanh nghiệp vươn mình",
+                "url": "https://vnexpress.net/kinh-doanh/doanh-nghiep-vuon-minh",
+                "title": "Doanh nghiệp vươn mình",
+                "data_medium": "Menu-DoanhNghiepVuonMinh"
+            }
+        ]
+    },
+    {
+        "name": "Khoa học công nghệ",
+        "url": "https://vnexpress.net/khoa-hoc-cong-nghe",
+        "class": "khoahoccongnghe ",
+        "data_id": "1006219",
+        "subcategories": [
+            {
+                "name": "Hoạt động Bộ KH&CN",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/bo-khoa-hoc-va-cong-nghe",
+                "title": "Hoạt động Bộ KH&CN",
+                "data_medium": "Menu-HoatDongBoKhCn"
+            },
+            {
+                "name": "Chuyển đổi số",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/chuyen-doi-so",
+                "title": "Chuyển đổi số",
+                "data_medium": "Menu-ChuyenDoiSo"
+            },
+            {
+                "name": "Đổi mới sáng tạo",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/doi-moi-sang-tao",
+                "title": "Đổi mới sáng tạo",
+                "data_medium": "Menu-DoiMoiSangTao"
+            },
+            {
+                "name": "AI",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/ai",
+                "title": "AI",
+                "data_medium": "Menu-Ai"
+            },
+            {
+                "name": "Vũ trụ",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/vu-tru",
+                "title": "Vũ trụ",
+                "data_medium": "Menu-VuTru"
+            },
+            {
+                "name": "Thế giới tự nhiên",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/the-gioi-tu-nhien",
+                "title": "Thế giới tự nhiên",
+                "data_medium": "Menu-TheGioiTuNhien"
+            },
+            {
+                "name": "Thiết bị",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/thiet-bi",
+                "title": "Thiết bị",
+                "data_medium": "Menu-ThietBi"
+            },
+            {
+                "name": "Cửa sổ tri thức",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/cua-so-tri-thuc",
+                "title": "Cửa sổ tri thức",
+                "data_medium": "Menu-CuaSoTriThuc"
+            },
+            {
+                "name": "Tech Awards",
+                "url": "https://vnexpress.net/khoa-hoc-cong-nghe/tech-awards",
+                "title": "Tech Awards",
+                "data_medium": "Menu-TechAwards"
+            }
+        ]
+    },
+    {
+        "name": "Góc nhìn",
+        "url": "https://vnexpress.net/goc-nhin",
+        "class": "gocnhin active",
+        "data_id": "1003450",
+        "subcategories": [
+            {
+                "name": "Chính trị & chính sách",
+                "url": "https://vnexpress.net/goc-nhin/chinh-tri-chinh-sach",
+                "title": "Chính trị & chính sách",
+                "data_medium": "Menu-ChinhTriChinhSach"
+            },
+            {
+                "name": "Y tế & sức khỏe",
+                "url": "https://vnexpress.net/goc-nhin/y-te-suc-khoe",
+                "title": "Y tế & sức khỏe",
+                "data_medium": "Menu-YTeSucKhoe"
+            },
+            {
+                "name": "Kinh doanh & quản trị",
+                "url": "https://vnexpress.net/goc-nhin/kinh-doanh-quan-tri",
+                "title": "Kinh doanh & quản trị",
+                "data_medium": "Menu-KinhDoanhQuanTri"
+            },
+            {
+                "name": "Giáo dục & tri thức",
+                "url": "https://vnexpress.net/goc-nhin/giao-duc-tri-thuc",
+                "title": "Giáo dục & tri thức",
+                "data_medium": "Menu-GiaoDucTriThuc"
+            },
+            {
+                "name": "Môi trường",
+                "url": "https://vnexpress.net/goc-nhin/moi-truong",
+                "title": "Môi trường",
+                "data_medium": "Menu-MoiTruong"
+            },
+            {
+                "name": "Văn hóa & lối sống",
+                "url": "https://vnexpress.net/goc-nhin/van-hoa-loi-song",
+                "title": "Văn hóa & lối sống",
+                "data_medium": "Menu-VanHoaLoiSong"
+            },
+            {
+                "name": "Tác giả",
+                "url": "https://vnexpress.net/goc-nhin/tac-gia",
+                "title": "Tác giả",
+                "data_medium": "Menu-TacGia"
+            }
+        ]
+    },
+    {
+        "name": "Spotlight",
+        "url": "https://vnexpress.net/spotlight",
+        "class": "spotlight ",
+        "data_id": "1005858",
+        "subcategories": []
+    },
+    {
+        "name": "Bất động sản",
+        "url": "https://vnexpress.net/bat-dong-san",
+        "class": "kinhdoanh ",
+        "data_id": "1005628",
+        "subcategories": [
+            {
+                "name": "Chính sách",
+                "url": "https://vnexpress.net/bat-dong-san/chinh-sach",
+                "title": "Chính sách",
+                "data_medium": "Menu-ChinhSach"
+            },
+            {
+                "name": "Thị trường",
+                "url": "https://vnexpress.net/bat-dong-san/thi-truong",
+                "title": "Thị trường",
+                "data_medium": "Menu-ThiTruong"
+            },
+            {
+                "name": "Dự án",
+                "url": "https://vnexpress.net/bat-dong-san/du-an",
+                "title": "Dự án",
+                "data_medium": "Menu-DuAn"
+            },
+            {
+                "name": "Không gian sống",
+                "url": "https://vnexpress.net/bat-dong-san/khong-gian-song",
+                "title": "Không gian sống",
+                "data_medium": "Menu-KhongGianSong"
+            },
+            {
+                "name": "Tư vấn",
+                "url": "https://vnexpress.net/bat-dong-san/tu-van",
+                "title": "Tư vấn",
+                "data_medium": "Menu-TuVan"
+            },
+            {
+                "name": "Kinh tế vùng",
+                "url": "https://vnexpress.net/bat-dong-san/kinh-te-vung",
+                "title": "Kinh tế vùng",
+                "data_medium": "Menu-KinhTeVung"
+            }
+        ]
+    },
+    {
+        "name": "Sức khỏe",
+        "url": "https://vnexpress.net/suc-khoe",
+        "class": "suckhoe ",
+        "data_id": "1003750",
+        "subcategories": [
+            {
+                "name": "Tin tức",
+                "url": "https://vnexpress.net/suc-khoe/tin-tuc",
+                "title": "Tin tức",
+                "data_medium": "Menu-TinTuc"
+            },
+            {
+                "name": "Các bệnh",
+                "url": "https://vnexpress.net/suc-khoe/cac-benh",
+                "title": "Các bệnh",
+                "data_medium": "Menu-CacBenh"
+            },
+            {
+                "name": "Sống khỏe",
+                "url": "https://vnexpress.net/suc-khoe/song-khoe",
+                "title": "Sống khỏe",
+                "data_medium": "Menu-SongKhoe"
+            },
+            {
+                "name": "Vaccine",
+                "url": "https://vnexpress.net/suc-khoe/vaccine",
+                "title": "Vaccine",
+                "data_medium": "Menu-Vaccine"
+            }
+        ]
+    },
+    {
+        "name": "Giải trí",
+        "url": "https://vnexpress.net/giai-tri",
+        "class": "giaitri ",
+        "data_id": "1002691",
+        "subcategories": [
+            {
+                "name": "Giới sao",
+                "url": "https://vnexpress.net/giai-tri/gioi-sao",
+                "title": "Giới sao",
+                "data_medium": "Menu-GioiSao"
+            },
+            {
+                "name": "Sách",
+                "url": "https://vnexpress.net/giai-tri/sach",
+                "title": "Sách",
+                "data_medium": "Menu-Sach"
+            },
+            {
+                "name": "Video",
+                "url": "https://video.vnexpress.net/giai-tri",
+                "title": "Video",
+                "data_medium": "Menu-Video"
+            },
+            {
+                "name": "Phim",
+                "url": "https://vnexpress.net/giai-tri/phim",
+                "title": "Phim",
+                "data_medium": "Menu-Phim"
+            },
+            {
+                "name": "Nhạc",
+                "url": "https://vnexpress.net/giai-tri/nhac",
+                "title": "Nhạc",
+                "data_medium": "Menu-Nhac"
+            },
+            {
+                "name": "Thời trang",
+                "url": "https://vnexpress.net/giai-tri/thoi-trang",
+                "title": "Thời trang",
+                "data_medium": "Menu-ThoiTrang"
+            },
+            {
+                "name": "Làm đẹp",
+                "url": "https://vnexpress.net/giai-tri/lam-dep",
+                "title": "Làm đẹp",
+                "data_medium": "Menu-LamDep"
+            },
+            {
+                "name": "Sân khấu - Mỹ thuật",
+                "url": "https://vnexpress.net/giai-tri/san-khau-my-thuat",
+                "title": "Sân khấu - Mỹ thuật",
+                "data_medium": "Menu-SanKhauMyThuat"
+            },
+            {
+                "name": "Vietnam iContent",
+                "url": "https://vnexpress.net/giai-tri/vietnam-icontent",
+                "title": "Vietnam iContent",
+                "data_medium": "Menu-VietnamIcontent"
+            }
+        ]
+    },
+    {
+        "name": "Thể thao",
+        "url": "https://vnexpress.net/the-thao",
+        "class": "thethao ",
+        "data_id": "1002565",
+        "subcategories": [
+            {
+                "name": "Giải bóng rổ trẻ VnExpress 2026",
+                "url": "https://vnexpress.net/the-thao/giai-bong-ro-tre-vnexpress",
+                "title": "Giải bóng rổ trẻ VnExpress 2026",
+                "data_medium": "Menu-GiaiBongRoTreVnexpress2026"
+            },
+            {
+                "name": "Bóng đá",
+                "url": "https://vnexpress.net/bong-da",
+                "title": "Bóng đá",
+                "data_medium": "Menu-BongDa"
+            },
+            {
+                "name": "Lịch thi đấu",
+                "url": "https://vnexpress.net/the-thao/du-lieu-bong-da",
+                "title": "Lịch thi đấu",
+                "data_medium": "Menu-LichThiDau"
+            },
+            {
+                "name": "Marathon",
+                "url": "https://vnexpress.net/the-thao/marathon",
+                "title": "Marathon",
+                "data_medium": "Menu-Marathon"
+            },
+            {
+                "name": "Tennis",
+                "url": "https://vnexpress.net/the-thao/tennis",
+                "title": "Tennis",
+                "data_medium": "Menu-Tennis"
+            },
+            {
+                "name": "Các môn khác",
+                "url": "https://vnexpress.net/the-thao/cac-mon-khac",
+                "title": "Các môn khác",
+                "data_medium": "Menu-CacMonKhac"
+            },
+            {
+                "name": "Hậu trường",
+                "url": "https://vnexpress.net/the-thao/hau-truong",
+                "title": "Hậu trường",
+                "data_medium": "Menu-HauTruong"
+            },
+            {
+                "name": "Ảnh",
+                "url": "https://vnexpress.net/the-thao/photo",
+                "title": "Ảnh",
+                "data_medium": "Menu-Anh"
+            },
+            {
+                "name": "Video",
+                "url": "https://vnexpress.net/the-thao/video",
+                "title": "Video",
+                "data_medium": "Menu-Video"
+            },
+            {
+                "name": "Esportsfan",
+                "url": "https://esportsfan.net/",
+                "title": "Esportsfan",
+                "data_medium": "Menu-Esportsfan"
+            }
+        ]
+    },
+    {
+        "name": "Pháp luật",
+        "url": "https://vnexpress.net/phap-luat",
+        "class": "phapluat ",
+        "data_id": "1001007",
+        "subcategories": [
+            {
+                "name": "Hồ sơ phá án",
+                "url": "https://vnexpress.net/phap-luat/ho-so-pha-an",
+                "title": "Hồ sơ phá án",
+                "data_medium": "Menu-HoSoPhaAn"
+            },
+            {
+                "name": "Tư vấn",
+                "url": "https://vnexpress.net/phap-luat/tu-van",
+                "title": "Tư vấn",
+                "data_medium": "Menu-TuVan"
+            },
+            {
+                "name": "Video",
+                "url": "https://vnexpress.net/phap-luat/video",
+                "title": "Video",
+                "data_medium": "Menu-Video"
+            }
+        ]
+    },
+    {
+        "name": "Giáo dục",
+        "url": "https://vnexpress.net/giao-duc",
+        "class": "giaoduc ",
+        "data_id": "1003497",
+        "subcategories": [
+            {
+                "name": "Tin tức",
+                "url": "https://vnexpress.net/giao-duc/tin-tuc",
+                "title": "Tin tức",
+                "data_medium": "Menu-TinTuc"
+            },
+            {
+                "name": "Tuyển sinh",
+                "url": "https://vnexpress.net/giao-duc/tuyen-sinh",
+                "title": "Tuyển sinh",
+                "data_medium": "Menu-TuyenSinh"
+            },
+            {
+                "name": "Chân dung",
+                "url": "https://vnexpress.net/giao-duc/chan-dung",
+                "title": "Chân dung",
+                "data_medium": "Menu-ChanDung"
+            },
+            {
+                "name": "Du học",
+                "url": "https://vnexpress.net/giao-duc/du-hoc",
+                "title": "Du học",
+                "data_medium": "Menu-DuHoc"
+            },
+            {
+                "name": "Thảo luận",
+                "url": "https://vnexpress.net/giao-duc/thao-luan",
+                "title": "Thảo luận",
+                "data_medium": "Menu-ThaoLuan"
+            },
+            {
+                "name": "Học tiếng Anh",
+                "url": "https://vnexpress.net/giao-duc/hoc-tieng-anh",
+                "title": "Học tiếng Anh",
+                "data_medium": "Menu-HocTiengAnh"
+            },
+            {
+                "name": "Giáo dục 4.0",
+                "url": "https://vnexpress.net/giao-duc/giao-duc-40",
+                "title": "Giáo dục 4.0",
+                "data_medium": "Menu-GiaoDuc40"
+            }
+        ]
+    },
+    {
+        "name": "Đời sống",
+        "url": "https://vnexpress.net/doi-song",
+        "class": "doisong ",
+        "data_id": "1002966",
+        "subcategories": [
+            {
+                "name": "Nhịp sống",
+                "url": "https://vnexpress.net/doi-song/nhip-song",
+                "title": "Nhịp sống",
+                "data_medium": "Menu-NhipSong"
+            },
+            {
+                "name": "Tổ ấm",
+                "url": "https://vnexpress.net/doi-song/to-am",
+                "title": "Tổ ấm",
+                "data_medium": "Menu-ToAm"
+            },
+            {
+                "name": "Bài học sống",
+                "url": "https://vnexpress.net/doi-song/bai-hoc-song",
+                "title": "Bài học sống",
+                "data_medium": "Menu-BaiHocSong"
+            },
+            {
+                "name": "Cooking",
+                "url": "https://vnexpress.net/doi-song/cooking",
+                "title": "Cooking",
+                "data_medium": "Menu-Cooking"
+            },
+            {
+                "name": "Tiêu dùng",
+                "url": "https://vnexpress.net/doi-song/tieu-dung",
+                "title": "Tiêu dùng",
+                "data_medium": "Menu-TieuDung"
+            }
+        ]
+    },
+    {
+        "name": "Xe",
+        "url": "https://vnexpress.net/oto-xe-may",
+        "class": "xe ",
+        "data_id": "1001006",
+        "subcategories": [
+            {
+                "name": "Mobility Awards 2026",
+                "url": "https://vnexpress.net/oto-xe-may/mobility-awards",
+                "title": "Mobility Awards 2026",
+                "data_medium": "Menu-MobilityAwards2026"
+            },
+            {
+                "name": "Thị trường",
+                "url": "https://vnexpress.net/oto-xe-may/thi-truong",
+                "title": "Thị trường",
+                "data_medium": "Menu-ThiTruong"
+            },
+            {
+                "name": "Xe điện",
+                "url": "https://vnexpress.net/oto-xe-may/xe-dien",
+                "title": "Xe điện",
+                "data_medium": "Menu-XeDien"
+            },
+            {
+                "name": "Diễn đàn",
+                "url": "https://vnexpress.net/oto-xe-may/dien-dan",
+                "title": "Diễn đàn",
+                "data_medium": "Menu-DienDan"
+            },
+            {
+                "name": "V-Car",
+                "url": "https://vnexpress.net/oto-xe-may/v-car",
+                "title": "V-Car",
+                "data_medium": "Menu-VCar"
+            },
+            {
+                "name": "V-Bike",
+                "url": "https://vnexpress.net/oto-xe-may/v-bike",
+                "title": "V-Bike",
+                "data_medium": "Menu-VBike"
+            },
+            {
+                "name": "Cầm lái",
+                "url": "https://vnexpress.net/oto-xe-may/cam-lai",
+                "title": "Cầm lái",
+                "data_medium": "Menu-CamLai"
+            },
+            {
+                "name": "Thi bằng lái",
+                "url": "https://vnexpress.net/oto-xe-may/thi-bang-lai/ly-thuyet",
+                "title": "Thi bằng lái",
+                "data_medium": "Menu-ThiBangLai"
+            }
+        ]
+    },
+    {
+        "name": "Du lịch",
+        "url": "https://vnexpress.net/du-lich",
+        "class": "dulich ",
+        "data_id": "1003231",
+        "subcategories": [
+            {
+                "name": "Điểm đến",
+                "url": "https://vnexpress.net/du-lich/diem-den",
+                "title": "Điểm đến",
+                "data_medium": "Menu-DiemDen"
+            },
+            {
+                "name": "Ẩm thực",
+                "url": "https://vnexpress.net/du-lich/am-thuc",
+                "title": "Ẩm thực",
+                "data_medium": "Menu-AmThuc"
+            },
+            {
+                "name": "Dấu chân",
+                "url": "https://vnexpress.net/du-lich/dau-chan",
+                "title": "Dấu chân",
+                "data_medium": "Menu-DauChan"
+            },
+            {
+                "name": "Tư vấn",
+                "url": "https://vnexpress.net/du-lich/tu-van",
+                "title": "Tư vấn",
+                "data_medium": "Menu-TuVan"
+            },
+            {
+                "name": "Cẩm nang",
+                "url": "https://vnexpress.net/du-lich/cam-nang",
+                "title": "Cẩm nang",
+                "data_medium": "Menu-CamNang"
+            },
+            {
+                "name": "Ảnh",
+                "url": "https://vnexpress.net/du-lich/anh-video",
+                "title": "Ảnh",
+                "data_medium": "Menu-Anh"
+            },
+            {
+                "name": "Video",
+                "url": "https://vnexpress.net/du-lich/video",
+                "title": "Video",
+                "data_medium": "Menu-Video"
+            },
+            {
+                "name": "Sao chọn",
+                "url": "https://vnexpress.net/du-lich/sao-chon",
+                "title": "Sao chọn",
+                "data_medium": "Menu-SaoChon"
+            },
+            {
+                "name": "Travel Awards",
+                "url": "https://vnexpress.net/du-lich/travel-awards",
+                "title": "Travel Awards",
+                "data_medium": "Menu-TravelAwards"
+            }
+        ]
+    },
+    {
+        "name": "Ảnh",
+        "url": "https://vnexpress.net/anh",
+        "class": "anh ",
+        "data_id": "1001018",
+        "subcategories": []
+    },
+    {
+        "name": "Infographic",
+        "url": "https://vnexpress.net/infographics",
+        "class": "infographic ",
+        "data_id": "1004086",
+        "subcategories": []
+    },
+    {
+        "name": "Ý kiến",
+        "url": "https://vnexpress.net/y-kien",
+        "class": "ykien ",
+        "data_id": "1001012",
+        "subcategories": [
+            {
+                "name": "Thời sự",
+                "url": "https://vnexpress.net/y-kien/thoi-su",
+                "title": "Thời sự",
+                "data_medium": "Menu-ThoiSu"
+            },
+            {
+                "name": "Đời sống",
+                "url": "https://vnexpress.net/y-kien/doi-song",
+                "title": "Đời sống",
+                "data_medium": "Menu-DoiSong"
+            }
+        ]
+    },
+    {
+        "name": "Tâm sự",
+        "url": "https://vnexpress.net/tam-su",
+        "class": "tamsu ",
+        "data_id": "1001014",
+        "subcategories": [
+            {
+                "name": "Hẹn hò",
+                "url": "https://vnexpress.net/tam-su/hen-ho",
+                "title": "Hẹn hò",
+                "data_medium": "Menu-HenHo"
+            }
+        ]
+    },
+    {
+        "name": "Thư giãn",
+        "url": "https://vnexpress.net/thu-gian",
+        "class": "cuoi ",
+        "data_id": "1001011",
+        "subcategories": [
+            {
+                "name": "Cười",
+                "url": "https://vnexpress.net/thu-gian/cuoi",
+                "title": "Cười",
+                "data_medium": "Menu-Cuoi"
+            },
+            {
+                "name": "Đố vui",
+                "url": "https://vnexpress.net/thu-gian/do-vui",
+                "title": "Đố vui",
+                "data_medium": "Menu-DoVui"
+            },
+            {
+                "name": "Chuyện lạ",
+                "url": "https://vnexpress.net/thu-gian/chuyen-la",
+                "title": "Chuyện lạ",
+                "data_medium": "Menu-ChuyenLa"
+            },
+            {
+                "name": "Crossword",
+                "url": "https://vnexpress.net/thu-gian/crossword",
+                "title": "Crossword",
+                "data_medium": "Menu-Crossword"
+            },
+            {
+                "name": "Thú cưng",
+                "url": "https://vnexpress.net/thu-gian/thu-cung",
+                "title": "Thú cưng",
+                "data_medium": "Menu-ThuCung"
+            },
+            {
+                "name": "Trò chơi",
+                "url": "https://vnexpress.net/thu-gian/tro-choi",
+                "title": "Trò chơi",
+                "data_medium": "Menu-TroChoi"
+            }
+        ]
+    }
+]

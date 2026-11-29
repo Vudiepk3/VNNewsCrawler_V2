@@ -1,4 +1,5 @@
 import { NEWS_SOURCES, parseUrlsText } from '../shared/types';
+import { getTopLevelCrawlSlugs, resolveCategoryPageUrl } from '../shared/categoryCatalog';
 import type {
   CrawlConfig,
   CrawlLogEntry,
@@ -47,15 +48,7 @@ function isArticleUrl(sourceId: NewsSourceId, rawUrl: string): boolean {
 }
 
 function buildCategoryPageUrl(sourceId: NewsSourceId, categorySlug: string, pageNum: number): string {
-  const base = NEWS_SOURCES[sourceId].baseUrl;
-  if (categorySlug === 'trang-chu') return base;
-  if (sourceId === 'vnexpress') {
-    return pageNum <= 1 ? `${base}/${categorySlug}` : `${base}/${categorySlug}-p${pageNum}`;
-  }
-  if (sourceId === 'dantri') {
-    return pageNum <= 1 ? `${base}/${categorySlug}.htm` : `${base}/${categorySlug}/trang-${pageNum}.htm`;
-  }
-  return pageNum <= 1 ? `${base}/${categorySlug}` : `${base}/${categorySlug}-page${pageNum}`;
+  return resolveCategoryPageUrl(sourceId, categorySlug, pageNum);
 }
 
 function buildArticleTag(url: string, title = ''): string {
@@ -335,7 +328,7 @@ export async function runBrowserCrawl(
     const src = NEWS_SOURCES[config.webname];
     const cats =
       config.articleType === 'all'
-        ? src.categories.filter((c) => c.slug !== 'all' && c.slug !== 'trang-chu').map((c) => c.slug)
+        ? getTopLevelCrawlSlugs(config.webname)
         : [config.articleType];
 
     const seen = new Set<string>();

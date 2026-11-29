@@ -175,7 +175,8 @@ export function clearLogs(): void {
 
 export function saveDiscoveredUrls(filename: string, urls: string[]): string {
   ensureResultBaseDirs();
-  const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const base = filename.replace(/\.txt$/i, '');
+  const safeName = `${base.replace(/[\\/]+/g, '_').replace(/[^a-zA-Z0-9._-]/g, '_')}.txt`;
   const outPath = resolveSafeResultPath(path.join('urls', safeName));
   fs.writeFileSync(outPath, urls.join('\n') + (urls.length ? '\n' : ''), 'utf-8');
   return path.relative(RESULT_DIR, outPath).replace(/\\/g, '/');
